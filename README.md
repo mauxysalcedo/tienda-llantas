@@ -2,7 +2,7 @@
 
 Página web de Colombia Tires, tienda de llantas usadas en New Jersey. Español / inglés, pensada primero para celular. El cliente compra por medida, con un precio por medida.
 
-**Estado:** la tienda y el panel están listos y conectados a la base de datos. Enlace de prueba: https://colombia-tires.netlify.app (con una marca para que los buscadores no la muestren; se quita en `index.html` al abrir al público).
+**Estado:** la tienda y el panel están listos y conectados a la base de datos. Enlace de prueba: https://colombiatires.netlify.app (con una marca para que los buscadores no la muestren; se quita en `index.html` al abrir al público).
 
 - `index.html`: la tienda.
 - `panel.html`: panel privado para pedidos, cantidades y precios. Pide correo y contraseña.
