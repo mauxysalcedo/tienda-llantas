@@ -77,6 +77,16 @@ select,input{width:100%;height:52px;border:2px solid var(--white);border-radius:
 .negro:disabled{background:var(--gray);color:var(--mid);cursor:default}
 #mas{display:block;margin:26px auto 0}
 
+.somos{background:var(--gray);padding-block:48px}
+.somos .wrap,.somos .wrap>div{display:grid;gap:16px}
+.somos p{max-width:60ch}
+.somos .grande{font-size:22px;font-weight:650;line-height:1.3}
+.leer{padding-block:48px}
+.leer .ej{font-size:clamp(54px,16vw,104px);font-weight:800;font-stretch:78%;line-height:1;margin:22px 0 18px}
+.leer dl{display:grid;border-top:3px solid var(--black)}
+.leer dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:2px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.leer dt{color:var(--red);font-size:30px;font-weight:800;font-stretch:78%;line-height:1}
+.leer dd{font-weight:400}
 .como{background:var(--gray);padding-block:48px}
 .como ol{counter-reset:n;display:grid;gap:22px;margin-top:24px}
 .como li{counter-increment:n;display:grid;grid-template-columns:52px minmax(0,1fr);align-items:start}
@@ -118,6 +128,9 @@ legend{font-weight:700;font-size:18px;margin-bottom:8px;padding:0}
 pre{margin:0;background:var(--gray);padding:16px;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
 
 @media(min-width:680px){
+ .somos .wrap{grid-template-columns:240px minmax(0,1fr);align-items:baseline}
+ .leer dl{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px}
+ .leer dl div{grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
  #items{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
  dialog{margin:0 0 0 auto;width:480px;height:100dvh;max-height:none}
  .panel{padding:22px 28px 32px}
@@ -171,6 +184,9 @@ pre{margin:0;background:var(--gray);padding:16px;font:inherit;white-space:pre-wr
  <button class="negro" id="mas" data-t="mas" hidden></button>
 </div></section>
 
+<section class="somos"><div class="wrap"><h2 data-t="somos"></h2><div><p class="grande" data-t="somos1"></p><p data-t="somos2"></p></div></div></section>
+<section class="leer"><div class="wrap"><h2 data-t="leer"></h2><p class="guia" data-t="leer2"></p><p class="ej" aria-hidden="true">205/55 R16</p><dl id="partes"></dl></div></section>
+
 <section class="como"><div class="wrap"><h2 data-t="como"></h2><ol id="pasos"></ol></div></section>
 <section class="datos"><div class="wrap"><h2 data-t="antes"></h2><dl id="saber"></dl></div></section>
 </main>
@@ -216,7 +232,7 @@ let LLANTAS=MUESTRA?EJEMPLOS:[],estado=MUESTRA?'listo':'cargando',ultimo=null;
 
 const T={es:{
  demo:'Muestra de diseño. Las medidas y cantidades son ejemplos y lo marcado con línea punteada falta por llenar.',
- carrito:'Carrito',h1:'Encuentra tu llanta usada por medida',sub:'La medida está escrita en el costado de tu llanta. Búscala así: 205/55 R16.',
+ carrito:'Carrito',h1:'Encuentra tu llanta usada por medida',sub:'Vendemos llantas usadas en New Jersey. Escoge tu medida, agrega las que necesitas y pide por WhatsApp.',somos:'Quiénes somos',somos1:'Colombia Tires es una tienda de llantas usadas en New Jersey, con más de 1,000 llantas.',somos2:'Vendemos solo la llanta, sin instalación. Tú escoges la medida y la cantidad, eliges envío o recogida, y terminamos el pedido contigo por WhatsApp.',leer:'Cómo saber tu medida',leer2:'Mira el costado de la llanta que tiene tu carro. Busca unos números como estos:',partes:[['205','<b>Ancho.</b> Lo que mide la llanta de lado a lado, en milímetros.'],['55','<b>Perfil.</b> La altura del costado. Aquí es el 55% del ancho.'],['R16','<b>Rin.</b> El tamaño del rin de tu carro, en pulgadas.']],
  ancho:'Ancho',perfil:'Perfil',rin:'Rin',limpiar:'Limpiar',cualquiera:'Todos',
  ver:n=>n==1?'Ver 1 llanta':`Ver ${n} llantas`,cuenta:(m,u)=>`${m} ${m==1?'medida':'medidas'}, ${u} ${u==1?'llanta':'llantas'}`,
  precio:'Precio',agregar:'Agregar',agotada:'Ya tienes todas',
@@ -231,7 +247,7 @@ const T={es:{
  f:{nombre:'Nombre de la tienda',ciudad:'Ciudad',whatsapp:'Número',correo:'Correo de la tienda',dias:'Días'}
 },en:{
  demo:'Design preview. The sizes and quantities are examples, and anything with a dashed outline still needs to be filled in.',
- carrito:'Cart',h1:'Find your used tire by size',sub:'The size is printed on the side of your tire. It looks like this: 205/55 R16.',
+ carrito:'Cart',h1:'Find your used tire by size',sub:'We sell used tires in New Jersey. Choose your size, add as many as you need and order on WhatsApp.',somos:'About us',somos1:'Colombia Tires is a used tire shop in New Jersey with more than 1,000 tires.',somos2:'We sell the tire only, with no installation. You choose the size and quantity, pick shipping or pickup, and we finish the order with you on WhatsApp.',leer:'How to find your size',leer2:'Look at the side of the tire on your car. Find numbers like these:',partes:[['205','<b>Width.</b> How wide the tire is from side to side, in millimeters.'],['55','<b>Aspect ratio.</b> The height of the sidewall. Here it is 55% of the width.'],['R16','<b>Rim.</b> The size of your car’s rim, in inches.']],
  ancho:'Width',perfil:'Aspect ratio',rin:'Rim',limpiar:'Clear',cualquiera:'All',
  ver:n=>n==1?'See 1 tire':`See ${n} tires`,cuenta:(m,u)=>`${m} ${m==1?'size':'sizes'}, ${u} ${u==1?'tire':'tires'}`,
  precio:'Price',agregar:'Add',agotada:'You have them all',
@@ -264,6 +280,7 @@ function textos(){
  document.querySelectorAll('[data-c]').forEach(e=>{const v=TIENDA[e.dataset.c];e.textContent=v||t().f[e.dataset.c];e.classList.toggle('falta',!v)});
  $('idioma').textContent=S.lang=='es'?'English':'Español';$('idioma').lang=S.lang=='es'?'en':'es';
  $('pasos').innerHTML=t().pasos.map(([a,b])=>`<li><div><h3>${a}</h3><p>${b}</p></div></li>`).join('');
+ $('partes').innerHTML=t().partes.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  $('saber').innerHTML=t().saber.map(([a,b])=>`<div><dt>${a}</dt><dd>${typeof b=='function'?b(TIENDA.garantiaDias??hueco(t().f.dias)):b}</dd></div>`).join('');
 }
 function buscador(){
