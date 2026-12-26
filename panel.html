@@ -13,11 +13,11 @@ body{margin:0;letter-spacing:-.015em;color:var(--black);background:#fff;font:16p
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 h1,h2{letter-spacing:-.05em;line-height:1.1}h1{font-size:23px}h2{font-size:30px}
 button,input,textarea{font:inherit;color:inherit}
-button{min-height:46px;border:0;border-radius:4px;padding:0 16px;font-weight:650;cursor:pointer;background:var(--gray)}
+button{min-height:46px;border:0;border-radius:22px;padding:0 16px;font-weight:650;cursor:pointer;background:var(--gray)}
 button:disabled{color:#9a9a9f;cursor:default}
 .rojo{background:var(--red);color:#fff}.rojo:hover{background:var(--deep)}.rojo:disabled{background:#77777c;color:#fff}
 .negro{background:var(--black);color:#fff}
-input,textarea{width:100%;border:2px solid var(--black);border-radius:4px;background:#fff;padding:10px 12px;font-size:17px}
+input,textarea{width:100%;border:2px solid var(--black);border-radius:22px;background:#fff;padding:10px 16px;font-size:17px}
 input{height:50px}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 [hidden]{display:none!important}
@@ -30,7 +30,7 @@ form,.bloque{display:grid;gap:14px}
 label{font-weight:600;display:grid;gap:6px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tabs button[aria-pressed=true]{background:var(--black);color:#fff}
-.aviso{background:var(--gray);border-radius:4px;padding:12px 14px;font-weight:600}
+.aviso{background:var(--gray);border-radius:22px;padding:12px 14px;font-weight:600}
 .aviso.mal{background:#f8e3e5;color:var(--deep)}
 .nota{color:var(--mid);font-size:15px}
 .lista{border-top:3px solid var(--black)}
@@ -48,7 +48,7 @@ label{font-weight:600;display:grid;gap:6px}
 .borrar{background:none;color:var(--mid);text-decoration:underline;padding:0 4px;font-weight:500}
 .tres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tres label:first-child{grid-column:1/-1}
-details{border:1.5px solid var(--line);border-radius:4px;padding:0 14px}
+details{border:1.5px solid var(--line);border-radius:22px;padding:0 18px}
 summary{font-weight:650;min-height:50px;display:flex;align-items:center;cursor:pointer}
 details[open]{padding-bottom:16px}
 @media(min-width:600px){.tres{grid-template-columns:2fr 1fr 1fr}.tres label:first-child{grid-column:auto}}
