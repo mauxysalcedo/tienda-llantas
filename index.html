@@ -64,7 +64,8 @@ select,input{width:100%;height:52px;border:2px solid var(--white);border-radius:
 #items>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);min-height:92px}
 #items h3{font-size:31px;font-weight:750;font-stretch:80%;line-height:1.05}
 #items small{font-size:15px;color:var(--mid);display:block;margin-top:3px}
-.precio{font-weight:700;color:var(--black)}
+#items .precio{font-size:19px;font-weight:700;color:var(--black)}
+#items .precio .falta{font-size:15px}
 .rojo{background:var(--red);color:var(--white)}
 .rojo:hover{background:var(--deep)}
 .vacio{padding:36px 0;display:grid;gap:14px;justify-items:start;border-top:3px solid var(--black)}
@@ -223,7 +224,7 @@ const T={es:{
  antes:'Antes de comprar',saber:[['Solo la llanta','No hacemos instalación. El rin no está incluido.'],['Marca, labrado y año','Te los confirmamos por WhatsApp antes de cerrar tu pedido.'],['Envío o recogida','Te enviamos las llantas o las recoges en New Jersey.'],['Garantía',d=>`${d} días.`]],
  correo:'Correo',cerrar:'Cerrar',tcarro:'Tu carrito',tmsg:'Tu pedido',cvacio:'Tu carrito está vacío. Busca tu medida y toca Agregar.',de:n=>n==1?'Hay 1 disponible':`Hay ${n} disponibles`,quitar:'Quitar una',poner:'Agregar una',
  entrega:'¿Cómo la quieres recibir?',envio:'Envío',recogida:'Recogida',zip:'Código ZIP',nEnvio:'El costo del envío te lo confirmamos por WhatsApp.',nRec:'La dirección y la hora te las confirmamos por WhatsApp.',
- total:'Total de llantas',pedir:'Pedir por WhatsApp',e1:'Elige envío o recogida.',e2:'Escribe un ZIP de 5 números.',
+ cu:'cada una',total:'Total de llantas',pedir:'Pedir por WhatsApp',e1:'Elige envío o recogida.',e2:'Escribe un ZIP de 5 números.',
  msg1:'Este es el mensaje que se envía:',abrirwa:'Abrir WhatsApp',volver:'Volver al carrito',sinNum:'Muestra: falta el número de WhatsApp de la tienda y el pedido todavía no se guarda.',conNum:'Muestra: el pedido todavía no se guarda.',
  hola:'Hola, quiero pedir estas llantas:',mt:'Entrega',por:'Por definir',
  f:{nombre:'Nombre de la tienda',ciudad:'Ciudad',whatsapp:'Número',correo:'Correo de la tienda',dias:'Días'}
@@ -238,7 +239,7 @@ const T={es:{
  antes:'Before you buy',saber:[['Tire only','We do not install tires. The rim is not included.'],['Brand, tread and year','We confirm them on WhatsApp before closing your order.'],['Shipping or pickup','We ship your tires, or you pick them up in New Jersey.'],['Warranty',d=>`${d} days.`]],
  correo:'Email',cerrar:'Close',tcarro:'Your cart',tmsg:'Your order',cvacio:'Your cart is empty. Find your size and tap Add.',de:n=>`${n} available`,quitar:'Remove one',poner:'Add one',
  entrega:'How do you want to get them?',envio:'Shipping',recogida:'Pickup',zip:'ZIP code',nEnvio:'We confirm the shipping cost on WhatsApp.',nRec:'We confirm the address and time on WhatsApp.',
- total:'Tire total',pedir:'Order on WhatsApp',e1:'Choose shipping or pickup.',e2:'Enter a 5-digit ZIP code.',
+ cu:'each',total:'Tire total',pedir:'Order on WhatsApp',e1:'Choose shipping or pickup.',e2:'Enter a 5-digit ZIP code.',
  msg1:'This is the message that gets sent:',abrirwa:'Open WhatsApp',volver:'Back to cart',sinNum:'Preview: the shop’s WhatsApp number is missing and orders are not saved yet.',conNum:'Preview: orders are not saved yet.',
  hola:'Hi, I want to order these tires:',mt:'Delivery',por:'To be confirmed',
  f:{nombre:'Shop name',ciudad:'City',whatsapp:'Number',correo:'Shop email',dias:'Days'}
@@ -281,7 +282,7 @@ function lista(){
  const l=LLANTAS.filter(x=>pasa(x)).sort((a,b)=>a.rin-b.rin||a.ancho-b.ancho||a.perfil-b.perfil);
  $('ver').textContent=t().ver(suma(l));$('cuenta').textContent=t().cuenta(l.length,suma(l));$('cuenta').hidden=!l.length;
  $('vacio').hidden=l.length>0;$('items').hidden=!l.length;$('mas').hidden=l.length<=ver;
- $('items').innerHTML=l.slice(0,ver).map(x=>{const n=S.carro[x.id]||0;return `<li><div><h3>${medida(x)}</h3><small>${t().n(x.cantidad)}</small><small class="precio">${x.precio==null?hueco(t().precio):usd(x.precio)}</small></div>
+ $('items').innerHTML=l.slice(0,ver).map(x=>{const n=S.carro[x.id]||0;return `<li><div><h3>${medida(x)}</h3><small>${t().n(x.cantidad)}</small><small class="precio">${x.precio==null?hueco(t().precio):usd(x.precio)+' '+t().cu}</small></div>
   ${n?cantidad(x,n):`<button class="negro" data-mas="${x.id}" aria-label="${t().agregar} ${medida(x)}">${t().agregar}</button>`}</li>`}).join('');
 }
 const enCarro=()=>Object.entries(S.carro).filter(([,n])=>n>0).map(([id,n])=>[porId(id),n]);
@@ -289,7 +290,7 @@ const total=c=>c.some(([x])=>x.precio==null)?null:c.reduce((a,[x,n])=>a+x.precio
 function carro(){
  const c=enCarro();$('num').textContent=c.reduce((a,[,n])=>a+n,0);
  $('tcaja').textContent=$('vMsg').hidden?t().tcarro:t().tmsg;$('entrega').hidden=!c.length;
- $('carro').innerHTML=c.length?c.map(([x,n])=>`<li class="fila"><div><strong>${medida(x)}</strong><small>${t().de(x.cantidad)}</small></div>
+ $('carro').innerHTML=c.length?c.map(([x,n])=>`<li class="fila"><div><strong>${medida(x)}</strong><small>${t().de(x.cantidad)}${x.precio==null?'':`, ${usd(x.precio)} ${t().cu}`}</small></div>
   ${cantidad(x,n)}</li>`).join(''):`<li>${t().cvacio}</li>`;
  const s=total(c);$('total').innerHTML=s==null?hueco(t().por):usd(s);
  $('e-envio').checked=S.entrega=='envio';$('e-recogida').checked=S.entrega=='recogida';
