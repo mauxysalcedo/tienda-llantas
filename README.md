@@ -8,7 +8,7 @@ Página web de Colombia Tires, tienda de llantas usadas en New Jersey. Español 
 - `panel.html`: panel privado para pedidos, cantidades y precios. Pide correo y contraseña.
 - `tienda.js`: datos de la tienda (ciudad, WhatsApp, correo, garantía) y conexión. Lo que esté vacío sale en la página con línea punteada. Con `MUESTRA=true` la tienda usa medidas de ejemplo.
 - `supabase/migrations/`: tablas y permisos de la base de datos.
-- `img/portada-celular.webp` y `img/portada-grande.webp`: modelo 3D, no es una foto del inventario.
+- `img/portada.webp`: modelo 3D, no es una foto del inventario.
 
 La clave que aparece en `tienda.js` es pública por diseño: solo deja ver medidas disponibles y crear pedidos pendientes. Las contraseñas y claves secretas nunca van en este repositorio.
 
