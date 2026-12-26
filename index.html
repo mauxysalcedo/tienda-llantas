@@ -27,13 +27,6 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 [hidden]{display:none!important}
 
 .demo{background:var(--black);color:#d9d9dc;font-size:14px;padding-block:8px}
-.cinta{display:block;width:100%;height:34px;min-height:0;padding:0;border-radius:0;background:var(--gray);color:var(--black);overflow:hidden;font-size:14px;font-weight:500;white-space:nowrap}
-.cinta>span{display:flex;width:max-content;animation:cinta 32s linear infinite}
-.cinta[aria-pressed=true]>span{animation-play-state:paused}
-.cinta i{font-style:normal;padding-inline:22px;position:relative}
-.cinta i::after{content:"";position:absolute;right:-2px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:var(--red)}
-.cinta:focus-visible{outline-offset:-3px}
-@keyframes cinta{to{transform:translateX(-50%)}}
 header{position:sticky;top:0;z-index:5;background:var(--white);color:var(--black);margin-bottom:-64px;transition:background .25s,color .25s}
 header .wrap{display:flex;align-items:center;gap:8px;height:64px}
 header.sobre{background:none;color:var(--white)}
@@ -45,7 +38,7 @@ header button{background:none;padding:0 10px}
 #num{display:inline-block;min-width:24px;height:24px;line-height:24px;border-radius:12px;background:var(--red);color:var(--white);padding:0 7px;margin-left:4px;font-size:14px;text-align:center}
 footer :focus-visible{outline-color:var(--white)}
 
-.hero{position:relative;display:flex;align-items:flex-end;height:calc(100svh - 34px);min-height:560px;max-height:920px;background:#0d0d0e;color:var(--white);overflow:hidden}
+.hero{position:relative;display:flex;align-items:flex-end;height:100svh;min-height:560px;max-height:920px;background:#0d0d0e;color:var(--white);overflow:hidden}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(0 0 0/.55),transparent 120px,transparent 50%,rgb(0 0 0/.6) 78%)}
 .hero .wrap{position:relative;z-index:1;width:100%;margin:0 auto;display:grid;gap:12px;justify-items:center;text-align:center;padding-bottom:78px}
@@ -149,12 +142,11 @@ pre{margin:0;background:var(--gray);padding:18px 20px;border-radius:20px;font:in
  .cta .btn{padding:0 24px;font-size:17px;min-height:52px}
  #items{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cinta>span{animation:none}header{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}header{transition:none}}
 </style>
 </head>
 <body>
 <div class="demo" id="demo"><div class="wrap" data-t="demo"></div></div>
-<button class="cinta" id="cinta" aria-pressed="false"><span id="cintaT"></span></button>
 <header class="sobre" id="cab"><div class="wrap">
  <b><span class="falta" data-c="nombre"></span></b>
  <button id="idioma"></button>
@@ -231,7 +223,7 @@ let LLANTAS=MUESTRA?EJEMPLOS:[],estado=MUESTRA?'listo':'cargando',ultimo=null;
 const T={es:{
  demo:'Muestra de diseño. Las medidas y cantidades son ejemplos y lo marcado con línea punteada falta por llenar.',
  carrito:'Carrito',h1:'Encuentra tu llanta usada por medida',sub:'Vendemos llantas usadas en New Jersey. Escoge tu medida y pide por WhatsApp.',somos:'Quiénes somos',somos1:'Colombia Tires es una tienda de llantas usadas en New Jersey, con más de 1,000 llantas.',somos2:'Vendemos solo la llanta, sin instalación. Tú escoges la medida y la cantidad, eliges envío o recogida, y terminamos el pedido contigo por WhatsApp.',leer:'Cómo saber tu medida',leer2:'Mira el costado de la llanta que tiene tu carro. Busca unos números como estos:',partes:[['205','<b>Ancho.</b> Lo que mide la llanta de lado a lado, en milímetros.'],['55','<b>Perfil.</b> La altura del costado. Aquí es el 55% del ancho.'],['R16','<b>Rin.</b> El tamaño del rin de tu carro, en pulgadas.']],
- ancho:'Ancho',perfil:'Perfil',rin:'Rin',cinta:['Llantas usadas en New Jersey','Más de 1,000 llantas','Envío o recogida','Pide por WhatsApp'],pausa:'Cinta de avisos. Toca para pausarla.',cta1:'Buscar mi medida',cta2:'¿Cuál es mi medida?',limpiar:'Borrar filtros',cualquiera:'Todos',
+ ancho:'Ancho',perfil:'Perfil',rin:'Rin',cta1:'Buscar mi medida',cta2:'¿Cuál es mi medida?',limpiar:'Borrar filtros',cualquiera:'Todos',
  cuenta:(m,u)=>`${m} ${m==1?'medida':'medidas'}, ${u} ${u==1?'llanta':'llantas'}`,
  precio:'Precio',agregar:'Agregar',agotada:'Ya tienes todas',
  escoge:'Escoge por medida',escoge2:'Elige los tres números de tu llanta, o toca solo tu rin.',todosR:'Todos los rines',cuentaM:n=>n==1?'1 medida':`${n} medidas`,pw:'Precio por WhatsApp',conf:'Por confirmar',n:n=>n==null?'Disponibilidad por WhatsApp':n==1?'Queda 1':`Quedan ${n}`,cargando:'Cargando medidas…',falla:'No pudimos cargar las medidas',falla2:'Revisa tu internet y toca el botón.',otra:'Intentar otra vez',pronto:'Todavía no hay medidas publicadas',pronto2:'Vuelve pronto.',guardando:'Guardando pedido…',ePedido:'No se pudo guardar el pedido. Intenta otra vez.',eStock:'Alguien compró antes que tú. Ajustamos tu carrito a lo que queda; revísalo.',num:n=>`Pedido #${n}`,vacio:'No hay llantas en esa medida',vacio2:'Cambia uno de los tres números o mira todo lo disponible.',todas:'Ver todas las llantas',mas:'Ver más medidas',
@@ -246,7 +238,7 @@ const T={es:{
 },en:{
  demo:'Design preview. The sizes and quantities are examples, and anything with a dashed outline still needs to be filled in.',
  carrito:'Cart',h1:'Find your used tire by size',sub:'We sell used tires in New Jersey. Choose your size and order on WhatsApp.',somos:'About us',somos1:'Colombia Tires is a used tire shop in New Jersey with more than 1,000 tires.',somos2:'We sell the tire only, with no installation. You choose the size and quantity, pick shipping or pickup, and we finish the order with you on WhatsApp.',leer:'How to find your size',leer2:'Look at the side of the tire on your car. Find numbers like these:',partes:[['205','<b>Width.</b> How wide the tire is from side to side, in millimeters.'],['55','<b>Aspect ratio.</b> The height of the sidewall. Here it is 55% of the width.'],['R16','<b>Rim.</b> The size of your car’s rim, in inches.']],
- ancho:'Width',perfil:'Aspect ratio',rin:'Rim',cinta:['Used tires in New Jersey','More than 1,000 tires','Shipping or pickup','Order on WhatsApp'],pausa:'Announcements. Tap to pause.',cta1:'Find my size',cta2:'What’s my size?',limpiar:'Clear filters',cualquiera:'All',
+ ancho:'Width',perfil:'Aspect ratio',rin:'Rim',cta1:'Find my size',cta2:'What’s my size?',limpiar:'Clear filters',cualquiera:'All',
  cuenta:(m,u)=>`${m} ${m==1?'size':'sizes'}, ${u} ${u==1?'tire':'tires'}`,
  precio:'Price',agregar:'Add',agotada:'You have them all',
  escoge:'Shop by size',escoge2:'Choose the three numbers on your tire, or just tap your rim.',todosR:'All rims',cuentaM:n=>n==1?'1 size':`${n} sizes`,pw:'Price on WhatsApp',conf:'To be confirmed',n:n=>n==null?'Availability on WhatsApp':`${n} left`,cargando:'Loading sizes…',falla:'We could not load the sizes',falla2:'Check your internet and tap the button.',otra:'Try again',pronto:'No sizes listed yet',pronto2:'Check back soon.',guardando:'Saving order…',ePedido:'We could not save the order. Try again.',eStock:'Someone bought before you. We adjusted your cart to what is left; please check it.',num:n=>`Order #${n}`,vacio:'No tires in that size',vacio2:'Change one of the three numbers or browse everything available.',todas:'See all tires',mas:'See more sizes',
@@ -277,7 +269,6 @@ function textos(){
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);
  document.querySelectorAll('[data-c]').forEach(e=>{const v=TIENDA[e.dataset.c];e.textContent=v||t().f[e.dataset.c];e.classList.toggle('falta',!v)});
  $('idioma').textContent=S.lang=='es'?'English':'Español';$('idioma').lang=S.lang=='es'?'en':'es';
- $('cinta').setAttribute('aria-label',t().pausa);$('cintaT').innerHTML=Array(6).fill(t().cinta.map(x=>`<i>${x}</i>`).join('')).join('');
  $('pasos').innerHTML=t().pasos.map(([a,b])=>`<li><div><h3>${a}</h3><p>${b}</p></div></li>`).join('');
  $('partes').innerHTML=t().partes.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  $('saber').innerHTML=t().saber.map(([a,b])=>`<div><dt>${a}</dt><dd>${typeof b=='function'?b(TIENDA.garantiaDias??hueco(t().f.dias)):b}</dd></div>`).join('');
@@ -329,7 +320,6 @@ $('idioma').onclick=()=>{S.lang=S.lang=='es'?'en':'es';guarda();todo();if(!$('vM
 CAMPOS.forEach(c=>$(c).onchange=e=>{S.f[c]=e.target.value;filtra()});
 const limpia=()=>{S.f={ancho:'',perfil:'',rin:''};filtra()};
 $('limpiar').onclick=()=>{limpia();document.querySelector('[data-rin=""]')?.focus({preventScroll:true})};$('todas').onclick=()=>estado=='falla'?carga():limpia();
-$('cinta').onclick=()=>$('cinta').setAttribute('aria-pressed',$('cinta').getAttribute('aria-pressed')!='true');
 const cab=()=>$('cab').classList.toggle('sobre',$('hero').getBoundingClientRect().bottom>64);addEventListener('scroll',cab,{passive:true});addEventListener('resize',cab);cab();
 $('rines').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.f={ancho:'',perfil:'',rin:b.dataset.rin};filtra();document.querySelector(`[data-rin="${S.f.rin}"]`).focus({preventScroll:true})};
 $('mas').onclick=()=>{ver+=PAG;lista()};
