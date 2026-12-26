@@ -1,5 +1,5 @@
 /* ===== DATOS DE LA TIENDA: lo que está vacío sale en la página como espacio marcado ===== */
-const TIENDA={nombre:'Colombia Tires',ciudad:'',whatsapp:'',correo:'',garantiaDias:null};
+const TIENDA={nombre:'Colombia Tires',ciudad:'',whatsapp:'+1 (732) 874-4332',correo:'',garantiaDias:null};
 
 /* true = muestra con medidas de ejemplo, sin base de datos */
 const MUESTRA=false;

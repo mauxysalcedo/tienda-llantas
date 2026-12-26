@@ -308,7 +308,7 @@ const suma=l=>l.reduce((a,x)=>a+x.cantidad,0);
 function textos(){
  document.documentElement.lang=S.lang;
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);
- document.querySelectorAll('[data-c]').forEach(e=>{const v=TIENDA[e.dataset.c];e.textContent=v||t().f[e.dataset.c];e.classList.toggle('falta',!v)});
+ document.querySelectorAll('[data-c]').forEach(e=>{const v=TIENDA[e.dataset.c];e.textContent=v||t().f[e.dataset.c];e.classList.toggle('falta',!v);if(v&&e.dataset.c=='whatsapp')e.innerHTML=`<a href="https://wa.me/${v.replace(/\D/g,'')}" target="_blank" rel="noopener" style="color:inherit;display:inline-block;padding:10px 0">${esc(v)}</a>`});
  document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t()[e.dataset.p]);$('tAcepta').innerHTML=t().acepta;$('copiar').textContent=t().copiar;
  $('idioma').textContent=S.lang=='es'?'English':'Español';$('idioma').lang=S.lang=='es'?'en':'es';
  $('pasos').innerHTML=t().pasos.map(([a,b])=>`<li><div><h3>${a}</h3><p>${b}</p></div></li>`).join('');
