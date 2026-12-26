@@ -42,7 +42,7 @@ label{font-weight:600;display:grid;gap:6px}
 .estado.confirmado{background:var(--black);color:#fff}
 .cant{display:flex;align-items:center;gap:6px}
 .cant button{width:50px;padding:0;font-size:23px}
-.cant output{min-width:44px;text-align:center;font-size:22px;font-weight:750}
+.cant input{width:72px;text-align:center;font-size:20px;font-weight:750;padding:0 4px}
 .precio{display:flex;gap:8px;align-items:center;font-weight:600}
 .precio input{width:112px}
 .borrar{background:none;color:var(--mid);text-decoration:underline;padding:0 4px;font-weight:500}
@@ -75,13 +75,13 @@ details[open]{padding-bottom:16px}
    <details id="dNueva"><summary>Agregar una medida</summary>
     <form id="nueva"><div class="tres">
      <label>Medida<input id="nMedida" placeholder="205/55 R16" autocomplete="off" required></label>
-     <label>Cantidad<input id="nCantidad" inputmode="numeric" required></label>
+     <label>Cantidad<input id="nCantidad" inputmode="numeric"></label>
      <label>Precio de cada una<input id="nPrecio" inputmode="decimal" placeholder="$"></label></div>
      <button class="rojo">Guardar medida</button></form></details>
    <details id="dLista"><summary>Cargar una lista completa</summary>
     <form id="masiva"><label for="texto">Una medida por línea: medida, cantidad, precio</label>
      <textarea id="texto" rows="6" placeholder="205/55 R16, 6, 45&#10;225/65 R17, 2, 50"></textarea>
-     <p class="nota">También puedes copiar y pegar las tres columnas de Excel o Google Sheets. Si la medida ya existe, se cambia su cantidad y su precio.</p>
+     <p class="nota">También puedes copiar y pegar las tres columnas de Excel o Google Sheets. Si no sabes la cantidad o el precio, déjalos vacíos y la tienda dirá que se confirman por WhatsApp. Si la medida ya existe, se cambia su cantidad y su precio.</p>
      <button class="rojo" id="bMasiva">Cargar lista</button></form></details>
    <label>Buscar<input id="buscar" type="search" placeholder="205/55 R16 o R17" autocomplete="off"></label>
    <ul class="lista" id="medidas"></ul>
@@ -126,14 +126,14 @@ function pintaPedidos(){
 function pintaMedidas(){
  const q=$('buscar').value.toUpperCase().replace(/[^0-9R]/g,''),l=M.filter(x=>nombreMedida(x).replace(/[^0-9R]/g,'').includes(q));
  $('resumen').textContent=`${M.length} medidas, ${M.reduce((a,x)=>a+x.cantidad,0)} llantas`;
- $('medidas').innerHTML=l.map(x=>`<li><div class="fila"><div><h3>${nombreMedida(x)}</h3>${x.cantidad?'':'<span class="nota">Agotada: no sale en la tienda</span>'}</div>
-  <div class="cant"><button data-c="-1" data-id="${x.id}" aria-label="Quitar una ${nombreMedida(x)}" ${x.cantidad?'':'disabled'}>−</button><output>${x.cantidad}</output><button data-c="1" data-id="${x.id}" aria-label="Sumar una ${nombreMedida(x)}">+</button></div></div>
+ $('medidas').innerHTML=l.map(x=>`<li><div class="fila"><div><h3>${nombreMedida(x)}</h3>${x.cantidad==null?'<span class="nota">Cantidad por confirmar</span>':x.cantidad?'':'<span class="nota">Agotada: no sale en la tienda</span>'}</div>
+  <div class="cant"><button data-c="-1" data-id="${x.id}" aria-label="Quitar una ${nombreMedida(x)}" ${x.cantidad?'':'disabled'}>−</button><input data-q="${x.id}" inputmode="numeric" value="${x.cantidad??''}" placeholder="?" aria-label="Cantidad de ${nombreMedida(x)}"><button data-c="1" data-id="${x.id}" aria-label="Sumar una ${nombreMedida(x)}">+</button></div></div>
   <div class="fila"><label class="precio">Precio $<input data-p="${x.id}" inputmode="decimal" value="${x.precio??''}" placeholder="Falta" aria-label="Precio de ${nombreMedida(x)}"></label><button class="borrar" data-b="${x.id}">${porBorrar==x.id?'Sí, borrar medida':'Borrar'}</button></div></li>`).join('')||`<li>${M.length?'No hay medidas con esa búsqueda.':'Todavía no hay medidas. Agrega la primera arriba.'}</li>`;
 }
 const leeMedida=s=>{const m=String(s).toUpperCase().match(/^\D*(\d{3})\D+(\d{2})\D+(\d{2})\D*$/);return m&&{ancho:+m[1],perfil:+m[2],rin:+m[3]}};
 const rango=x=>x&&x.ancho>=100&&x.ancho<=400&&x.perfil>=20&&x.perfil<=95&&x.rin>=10&&x.rin<=30;
 const leePrecio=s=>{s=String(s??'').replace(/[$\s]/g,'').replace(',','.');if(!s)return null;const n=Number(s);return n>0&&n<1e6?Math.round(n*100)/100:NaN};
-const leeCantidad=s=>/^\s*\d{1,5}\s*$/.test(s??'')?Number(s):NaN;
+const leeCantidad=s=>!String(s??'').trim()?null:/^\s*\d{1,5}\s*$/.test(s??'')?Number(s):NaN;
 const cambia=(id,d)=>llama('/rest/v1/medidas?id=eq.'+id,{metodo:'PATCH',datos:{...d,actualizado:new Date().toISOString()},cabeceras:{Prefer:'return=representation'}}).then(r=>{if(!r.length)throw new Error('nada')});
 
 async function abre(){
@@ -158,7 +158,10 @@ $('medidas').onclick=seguro(async e=>{const b=e.target.closest('button');if(!b)r
  if(c){b.disabled=true;try{const n=await rpc('ajustar_cantidad',{p_medida:+id,p_cambio:+c});M.find(x=>x.id==id).cantidad=n}finally{pintaMedidas()}document.querySelector(`[data-id="${id}"][data-c="${c}"]`)?.focus();return}
  if(porBorrar!=borra){porBorrar=borra;return pintaMedidas()}
  porBorrar=null;await llama('/rest/v1/medidas?id=eq.'+borra,{metodo:'DELETE'});await traeMedidas();di('Medida borrada.')});
-$('medidas').onchange=seguro(async e=>{const id=e.target.dataset.p;if(!id)return;const precio=leePrecio(e.target.value);
+$('medidas').onchange=seguro(async e=>{const q=e.target.dataset.q;
+ if(q){const cantidad=leeCantidad(e.target.value);if(Number.isNaN(cantidad)){pintaMedidas();return di('Escribe la cantidad con un número, por ejemplo 4.',true)}
+  await cambia(q,{cantidad});const x=M.find(x=>x.id==q);x.cantidad=cantidad;pintaMedidas();return di(`Cantidad de ${nombreMedida(x)} guardada.`)}
+ const id=e.target.dataset.p;if(!id)return;const precio=leePrecio(e.target.value);
  if(Number.isNaN(precio)){pintaMedidas();return di('Ese precio no es válido. Escribe solo el número, por ejemplo 45.',true)}
  await cambia(id,{precio});const x=M.find(x=>x.id==id);x.precio=precio;pintaMedidas();di(`Precio de ${nombreMedida(x)} guardado.`)});
 $('nueva').onsubmit=seguro(async e=>{e.preventDefault();const m=leeMedida($('nMedida').value),cantidad=leeCantidad($('nCantidad').value),precio=leePrecio($('nPrecio').value);
