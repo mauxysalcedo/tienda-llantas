@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tienda de llantas usadas</title>
+<meta name="claude:search" content="Muestra de una tienda en línea de llantas usadas en New Jersey, en rojo, gris, blanco y negro. Se busca por ancho, perfil y rin, se agregan llantas al carrito, se elige envío o recogida y se arma un pedido para WhatsApp. Tiene botón español / inglés. Used tire shop storefront demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{color-scheme:light;--red:#d0111b;--deep:#a80c15;--black:#000;--rubber:#1a1a1a;--gray:#e8e8ea;--mid:#5f5f64;--line:#c9c9cd;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--white);color:var(--black);font:16px/1.5 Saira,"Arial Narrow",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}
+ol,ul{list-style:none}
+h1,h2{font-weight:750;font-stretch:80%;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,64px)}
+h2{font-size:clamp(30px,4vw,44px)}
+button,select,input{font:inherit;color:inherit}
+button,a.btn{min-height:46px;border:0;border-radius:4px;padding:0 18px;font-weight:650;cursor:pointer}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+:focus-visible{outline:3px solid var(--black);outline-offset:3px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(18px,4vw)}
+.falta{border:1.5px dashed currentColor;border-radius:3px;padding:0 6px;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+
+.demo{background:var(--gray);font-size:14px;padding-block:8px}
+header{position:sticky;top:0;z-index:5;background:var(--black);color:var(--white)}
+header .wrap{display:flex;align-items:center;gap:10px;height:64px}
+header b{flex:1;font-size:18px;font-stretch:80%;line-height:1.15}
+header b .falta{white-space:normal;display:inline-block;padding:4px 8px}
+@media(max-width:480px){header button{padding:0 12px}}
+header button{background:none;border:1.5px solid #77777c}
+header #abrir{background:var(--white);color:var(--black);border-color:var(--white)}
+header :focus-visible,.hero :focus-visible,footer :focus-visible{outline-color:var(--white)}
+
+.hero{background:var(--red);color:var(--white);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr)}
+.hero h1{padding-top:28px}
+.hero p{margin-top:10px;max-width:46ch}
+.llanta{height:clamp(210px,56vw,330px);margin-top:20px}
+.llanta svg{display:block;width:150vw;max-width:880px;margin-left:50%;transform:translateX(-50%)}
+.llanta .giro{transform-origin:400px 400px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.llanta text{font-weight:800;font-stretch:88%;fill:#8d8d92}
+.llanta tspan.on{fill:#fff}
+form.busca{position:relative;background:var(--black);margin-inline:calc(-1*max(18px,4vw));padding:20px max(18px,4vw) 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.busca label{font-size:15px;font-weight:600}
+select,input{width:100%;height:52px;border:2px solid var(--white);border-radius:4px;background:var(--white);color:var(--black);padding:0 10px;font-size:18px;font-weight:650}
+.busca button{height:52px;background:var(--red);color:var(--white);grid-column:span 2;font-size:17px}
+.busca #limpiar{grid-column:auto;background:none;border:2px solid #77777c;font-size:16px;padding:0 8px}
+
+.lista{padding-block:44px 56px}
+.cab{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.cab p{color:var(--mid);margin-top:6px}
+.cab label{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.cab select{width:auto;border-color:var(--black);font-size:16px;height:46px}
+#items{display:grid;grid-template-columns:minmax(0,1fr);border-top:3px solid var(--black)}
+#items>li{display:grid;grid-template-columns:116px minmax(0,1fr);gap:4px 16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.foto{position:relative;background:var(--gray);grid-row:span 2;display:grid;place-items:center;align-self:start;aspect-ratio:1;overflow:hidden}
+.foto svg{width:84%}
+.foto img{width:100%;height:100%;object-fit:cover}
+.foto span{position:absolute;left:0;bottom:0;background:var(--black);color:#fff;font-size:13px;font-weight:600;padding:2px 8px}
+#items h3{font-size:29px;font-weight:750;font-stretch:80%;line-height:1.05}
+.marca{color:var(--mid)}
+#items dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin-top:8px;font-size:15px}
+dt{color:var(--mid)}dd{font-weight:600}
+.barra{display:inline-block;vertical-align:middle;width:min(64px,40%);height:10px;background:var(--gray);margin-left:8px}
+.barra i{display:block;height:100%;background:var(--red)}
+.pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:12px}
+.precio{font-size:23px;font-weight:750;font-stretch:85%}
+.precio .falta{font-size:15px;font-weight:600;display:inline-block}
+.rojo{background:var(--red);color:var(--white)}
+.rojo:hover{background:var(--deep)}
+.rojo:disabled{background:var(--gray);color:var(--mid);cursor:default}
+.vacio{padding:36px 0;display:grid;gap:14px;justify-items:start;border-top:3px solid var(--black)}
+.vacio strong{font-size:22px}
+.negro{background:var(--black);color:var(--white)}
+#mas{display:block;margin:26px auto 0}
+
+.como{background:var(--gray);padding-block:48px}
+.como ol{counter-reset:n;display:grid;gap:22px;margin-top:24px}
+.como li{counter-increment:n;display:grid;grid-template-columns:52px minmax(0,1fr);align-items:start}
+.como li::before{content:counter(n);font-size:52px;font-weight:800;font-stretch:75%;line-height:.9;color:var(--red)}
+.como h3{font-size:20px;line-height:1.2}
+.datos{padding-block:48px}
+.datos dl{display:grid;margin-top:20px;border-top:3px solid var(--black)}
+.datos dl div{padding:16px 0;border-bottom:1px solid var(--line);display:grid;gap:2px}
+.datos dt{color:var(--black);font-weight:700;font-size:20px}
+.datos dd{font-weight:400;max-width:60ch}
+footer{background:var(--black);color:var(--white);padding-block:40px 48px}
+footer .wrap{display:grid;gap:10px}
+footer b{font-size:26px;font-stretch:80%}
+
+dialog{border:0;padding:0;margin:auto 0 0;width:100%;max-width:none;max-height:92dvh;background:var(--white);color:var(--black)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.panel{padding:18px max(18px,4vw) 24px;display:grid;gap:18px}
+.tope{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--black);padding-bottom:12px}
+.tope button,.cant button{background:var(--gray)}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.fila strong{font-size:20px;font-stretch:85%}
+.fila small{font-size:14px;color:var(--mid);display:block}
+.cant{display:flex;align-items:center;gap:4px}
+.cant button{width:46px;padding:0;font-size:22px}
+.cant button:disabled{color:#9a9a9f;cursor:default}
+.cant output{width:32px;text-align:center;font-weight:700;font-size:18px}
+#carro{display:grid;gap:14px}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+legend{font-weight:700;font-size:18px;margin-bottom:8px;padding:0}
+.op{border:2px solid var(--line);border-radius:4px;padding:10px 12px;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:52px;font-weight:650}
+.op:has(:checked){border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.op:focus-within{outline:3px solid var(--black);outline-offset:2px}
+.op input{width:20px;height:20px;accent-color:var(--red);flex:none;outline:0}
+#zip{border-color:var(--black);max-width:180px;margin-top:4px;display:block}
+.error{color:var(--deep);font-weight:650}
+.total{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
+.nota{font-size:15px;color:var(--mid)}
+.pedir{min-height:56px;font-size:18px}
+pre{margin:0;background:var(--gray);padding:16px;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+
+@media(min-width:680px){
+ #items{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
+ dialog{margin:0 0 0 auto;width:480px;height:100dvh;max-height:none}
+ .panel{padding:22px 28px 32px}
+ .como ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+ .como li{grid-template-columns:minmax(0,1fr);gap:12px}
+ .datos dl div{grid-template-columns:240px minmax(0,1fr);align-items:baseline}
+}
+@media(min-width:960px){
+ .hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:48px;min-height:560px}
+ .hero h1{padding-top:0}
+ .intro{align-self:end;padding-bottom:28px;padding-top:56px}
+ .llanta{grid-column:2;grid-row:1/3;height:560px;margin:0}
+ .llanta svg{width:820px;max-width:none;margin:36px 0 0 -40px;transform:none}
+ form.busca{margin:0 0 56px;padding:22px;border-radius:4px}
+ #items{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.llanta .giro{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="mini" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="74" fill="none" stroke="#1a1a1a" stroke-width="44"/>
+  <circle cx="100" cy="100" r="95" fill="none" stroke="#000" stroke-width="7" stroke-dasharray="9 4"/>
+  <circle cx="100" cy="100" r="84" fill="none" stroke="#3a3a3d" stroke-width="2"/>
+  <circle cx="100" cy="100" r="57" fill="none" stroke="#48484c" stroke-width="3"/>
+  <path d="M34 82A68 68 0 0 1 82 34" fill="none" stroke="#6d6d72" stroke-width="7" stroke-linecap="round"/>
+ </symbol>
+</defs></svg>
+
+<div class="demo"><div class="wrap" data-t="demo"></div></div>
+<header><div class="wrap">
+ <b><span class="falta" data-c="nombre"></span></b>
+ <button id="idioma"></button>
+ <button id="abrir"><span data-t="carrito"></span> <span id="num">0</span></button>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+ <div class="intro"><h1 data-t="h1"></h1><p data-t="sub"></p></div>
+ <div class="llanta" aria-hidden="true">
+  <svg viewBox="0 0 800 800">
+   <defs>
+    <radialGradient id="g" cx="400" cy="400" r="392" gradientUnits="userSpaceOnUse"><stop offset=".52" stop-color="#0c0c0c"/><stop offset=".62" stop-color="#2b2b2d"/><stop offset=".84" stop-color="#1c1c1d"/><stop offset="1" stop-color="#050505"/></radialGradient>
+    <path id="arco" d="M118 400A282 282 0 0 1 682 400"/><path id="abajo" d="M78 400A322 322 0 0 0 722 400"/>
+   </defs>
+   <circle cx="400" cy="400" r="297" fill="none" stroke="url(#g)" stroke-width="178"/>
+   <g class="giro" id="giro" fill="none">
+    <circle cx="400" cy="400" r="386" stroke="#000" stroke-width="24" stroke-dasharray="26 7"/>
+    <circle cx="400" cy="400" r="366" stroke="#000" stroke-width="12" stroke-dasharray="4 29"/>
+   </g>
+   <g fill="none"><circle cx="400" cy="400" r="354" stroke="#444447" stroke-width="2"/><circle cx="400" cy="400" r="260" stroke="#444447" stroke-width="2"/><circle cx="400" cy="400" r="222" stroke="#58585c" stroke-width="5"/><circle cx="400" cy="400" r="209" stroke="#000" stroke-width="6"/>
+   <path d="M48 400A352 352 0 0 1 112 196" stroke="#77777b" stroke-width="5" stroke-linecap="round" opacity=".7"/></g>
+   <text font-size="82" text-anchor="middle"><textPath href="#arco" startOffset="50%"><tspan id="ta">205</tspan><tspan>/</tspan><tspan id="tp">55</tspan><tspan> R</tspan><tspan id="tr">16</tspan></textPath></text>
+   <text font-size="34" text-anchor="middle"><textPath href="#abajo" startOffset="50%">NEW JERSEY</textPath></text>
+  </svg>
+ </div>
+ <form class="busca" id="busca">
+  <label><span data-t="ancho"></span><select id="ancho"></select></label>
+  <label><span data-t="perfil"></span><select id="perfil"></select></label>
+  <label><span data-t="rin"></span><select id="rin"></select></label>
+  <button type="submit" id="ver"></button>
+  <button type="button" id="limpiar" data-t="limpiar"></button>
+ </form>
+</div></section>
+
+<section class="lista" id="llantas"><div class="wrap">
+ <div class="cab"><div><h2 data-t="disponibles"></h2><p id="cuenta" aria-live="polite"></p></div>
+  <label><span data-t="ordenar"></span><select id="orden"></select></label></div>
+ <ul id="items"></ul>
+ <div class="vacio" id="vacio" hidden><strong data-t="vacio"></strong><p data-t="vacio2"></p><button class="negro" id="todas" data-t="todas"></button></div>
+ <button class="negro" id="mas" data-t="mas" hidden></button>
+</div></section>
+
+<section class="como"><div class="wrap"><h2 data-t="como"></h2><ol id="pasos"></ol></div></section>
+<section class="datos"><div class="wrap"><h2 data-t="antes"></h2><dl id="saber"></dl></div></section>
+</main>
+
+<footer><div class="wrap">
+ <b><span class="falta" data-c="nombre"></span></b>
+ <p><span class="falta" data-c="ciudad"></span>, New Jersey</p>
+ <p>WhatsApp: <span class="falta" data-c="whatsapp"></span></p>
+ <p><span data-t="correo"></span>: <span class="falta" data-c="correo"></span></p>
+</div></footer>
+
+<dialog id="caja" aria-labelledby="tcaja"><div class="panel">
+ <div class="tope"><h2 id="tcaja"></h2><button id="cerrar" data-t="cerrar"></button></div>
+ <div id="vCarro" style="display:grid;gap:18px">
+  <ul id="carro"></ul>
+  <div id="entrega" style="display:grid;gap:18px">
+   <fieldset><legend data-t="entrega"></legend>
+    <label class="op"><input type="radio" name="e" id="e-envio" value="envio"><span data-t="envio"></span></label>
+    <label class="op"><input type="radio" name="e" id="e-recogida" value="recogida"><span data-t="recogida"></span></label></fieldset>
+   <label id="cZip"><span data-t="zip"></span><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label>
+   <p class="nota" id="nEnt"></p>
+   <div class="total"><span data-t="total"></span><span id="total"></span></div>
+   <p class="error" id="err" role="alert" hidden></p>
+   <button class="rojo pedir" id="pedir" data-t="pedir"></button>
+  </div>
+ </div>
+ <div id="vMsg" style="display:grid;gap:18px" hidden>
+  <p data-t="msg1"></p><pre id="msg"></pre>
+  <a class="btn rojo pedir" id="wa" target="_blank" rel="noopener" data-t="abrirwa"></a>
+  <p class="nota" id="aviso"></p>
+  <button class="negro" id="volver" data-t="volver"></button>
+ </div>
+</div></dialog>
+
+<script>
+{
+/* ===== DATOS DE LA TIENDA: lo que está vacío sale en la página como espacio marcado ===== */
+const TIENDA={nombre:'',ciudad:'',whatsapp:'',correo:'',garantiaDias:null};
+
+/* ===== LLANTAS DE EJEMPLO: se borran cuando se conecte la base de datos. precio:null = por definir ===== */
+const LLANTAS=[
+ [205,55,16,7,2022,4],[225,65,17,8,2023,2],[195,65,15,6,2021,3],[215,60,16,7,2022,1],[235,45,18,6,2021,4],[225,45,17,8,2023,2],
+ [265,70,17,9,2023,4],[185,65,15,5,2020,2],[245,45,19,7,2022,2],[215,55,17,6,2021,4],[275,55,20,8,2022,4],[205,55,16,5,2020,2],[225,60,18,7,2022,3],[235,65,17,6,2021,1]
+].map(([ancho,perfil,rin,labrado,anio,cantidad],i)=>({id:'ej'+(i+1),ancho,perfil,rin,labrado,anio,cantidad,marca:null,precio:null,foto:null,ejemplo:true}));
+
+const T={es:{
+ demo:'Muestra de diseño. Las llantas son ejemplos y lo marcado con línea punteada falta por llenar.',
+ carrito:'Carrito',h1:'Encuentra tu llanta usada por medida',sub:'La medida está escrita en el costado de tu llanta. Búscala así: 205/55 R16.',
+ ancho:'Ancho',perfil:'Perfil',rin:'Rin',limpiar:'Limpiar',cualquiera:'Todos',
+ ver:n=>n==1?'Ver 1 llanta':`Ver ${n} llantas`,disponibles:'Llantas disponibles',cuenta:(m,u)=>`${m} ${m==1?'modelo':'modelos'}, ${u} ${u==1?'llanta':'llantas'} en total`,
+ ordenar:'Ordenar',o:{labrado:'Más labrado',anio:'Más nuevas',medida:'Por rin'},
+ marca:'Marca',labrado:'Labrado',anio:'Año',cantidad:'Quedan',precio:'Precio',agregar:'Agregar',agotada:'Ya tienes todas',en:n=>`En tu carrito: ${n}`,ejemplo:'Ejemplo',
+ vacio:'No hay llantas en esa medida',vacio2:'Cambia uno de los tres números o mira todo lo disponible.',todas:'Ver todas las llantas',mas:'Ver más llantas',
+ como:'Cómo comprar',pasos:[['Busca tu medida','Elige ancho, perfil y rin. Revisa el labrado y el año de cada llanta.'],['Arma tu carrito','Elige cuántas quieres y si prefieres envío o recogida.'],['Pide por WhatsApp','El mensaje ya va escrito con tu pedido. Solo tócalo para enviarlo.']],
+ antes:'Antes de comprar',saber:[['Solo la llanta','No hacemos instalación. El rin no está incluido.'],['Envío o recogida','Te enviamos las llantas o las recoges en New Jersey.'],['Garantía',d=>`${d} días.`]],
+ correo:'Correo',cerrar:'Cerrar',tcarro:'Tu carrito',tmsg:'Tu pedido',cvacio:'Tu carrito está vacío. Busca tu medida y toca Agregar.',de:n=>n==1?'Hay 1 disponible':`Hay ${n} disponibles`,quitar:'Quitar una',poner:'Agregar una',
+ entrega:'¿Cómo la quieres recibir?',envio:'Envío',recogida:'Recogida',zip:'Código ZIP',nEnvio:'El costo del envío te lo confirmamos por WhatsApp.',nRec:'La dirección y la hora te las confirmamos por WhatsApp.',
+ total:'Total de llantas',pedir:'Pedir por WhatsApp',e1:'Elige envío o recogida.',e2:'Escribe un ZIP de 5 números.',
+ msg1:'Este es el mensaje que se envía:',abrirwa:'Abrir WhatsApp',volver:'Volver al carrito',sinNum:'Muestra: falta el número de WhatsApp de la tienda y el pedido todavía no se guarda.',conNum:'Muestra: el pedido todavía no se guarda.',
+ hola:'Hola, quiero pedir estas llantas:',mt:'Entrega',por:'Por definir',
+ f:{nombre:'Nombre de la tienda',ciudad:'Ciudad',whatsapp:'Número',correo:'Correo de la tienda',dias:'Días',marca:'Por llenar'}
+},en:{
+ demo:'Design preview. The tires are examples, and anything with a dashed outline still needs to be filled in.',
+ carrito:'Cart',h1:'Find your used tire by size',sub:'The size is printed on the side of your tire. It looks like this: 205/55 R16.',
+ ancho:'Width',perfil:'Aspect ratio',rin:'Rim',limpiar:'Clear',cualquiera:'All',
+ ver:n=>n==1?'See 1 tire':`See ${n} tires`,disponibles:'Available tires',cuenta:(m,u)=>`${m} ${m==1?'listing':'listings'}, ${u} ${u==1?'tire':'tires'} in total`,
+ ordenar:'Sort',o:{labrado:'Most tread',anio:'Newest',medida:'By rim'},
+ marca:'Brand',labrado:'Tread',anio:'Year',cantidad:'In stock',precio:'Price',agregar:'Add',agotada:'You have them all',en:n=>`In your cart: ${n}`,ejemplo:'Example',
+ vacio:'No tires in that size',vacio2:'Change one of the three numbers or browse everything available.',todas:'See all tires',mas:'See more tires',
+ como:'How to buy',pasos:[['Find your size','Choose width, aspect ratio and rim. Check the tread and year of each tire.'],['Fill your cart','Choose how many you want, and shipping or pickup.'],['Order on WhatsApp','The message already has your order written out. Just tap send.']],
+ antes:'Before you buy',saber:[['Tire only','We do not install tires. The rim is not included.'],['Shipping or pickup','We ship your tires, or you pick them up in New Jersey.'],['Warranty',d=>`${d} days.`]],
+ correo:'Email',cerrar:'Close',tcarro:'Your cart',tmsg:'Your order',cvacio:'Your cart is empty. Find your size and tap Add.',de:n=>`${n} available`,quitar:'Remove one',poner:'Add one',
+ entrega:'How do you want to get them?',envio:'Shipping',recogida:'Pickup',zip:'ZIP code',nEnvio:'We confirm the shipping cost on WhatsApp.',nRec:'We confirm the address and time on WhatsApp.',
+ total:'Tire total',pedir:'Order on WhatsApp',e1:'Choose shipping or pickup.',e2:'Enter a 5-digit ZIP code.',
+ msg1:'This is the message that gets sent:',abrirwa:'Open WhatsApp',volver:'Back to cart',sinNum:'Preview: the shop’s WhatsApp number is missing and orders are not saved yet.',conNum:'Preview: orders are not saved yet.',
+ hola:'Hi, I want to order these tires:',mt:'Delivery',por:'To be confirmed',
+ f:{nombre:'Shop name',ciudad:'City',whatsapp:'Number',correo:'Shop email',dias:'Days',marca:'To fill in'}
+}};
+
+const $=i=>document.getElementById(i),CAMPOS=['ancho','perfil','rin'],PAG=12;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let S={lang:'es',carro:{},f:{ancho:'',perfil:'',rin:''},orden:'labrado',entrega:'',zip:''},ver=PAG,giro=0;
+try{const g=JSON.parse(localStorage.getItem('llantas-v1'));if(g)S={...S,...g}}catch{}
+const porId=id=>LLANTAS.find(x=>x.id===id);
+for(const id in S.carro){const x=porId(id);if(!x)delete S.carro[id];else S.carro[id]=Math.min(S.carro[id],x.cantidad)}
+const guarda=()=>{try{localStorage.setItem('llantas-v1',JSON.stringify(S))}catch{}};
+const t=()=>T[S.lang],medida=x=>`${x.ancho}/${x.perfil} R${x.rin}`,usd=n=>'$'+n.toFixed(2);
+const hueco=s=>`<span class="falta">${esc(s)}</span>`;
+const pasa=(x,salvo)=>CAMPOS.every(c=>c===salvo||!S.f[c]||x[c]==S.f[c]);
+const suma=l=>l.reduce((a,x)=>a+x.cantidad,0);
+
+function textos(){
+ document.documentElement.lang=S.lang;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);
+ document.querySelectorAll('[data-c]').forEach(e=>{const v=TIENDA[e.dataset.c];e.textContent=v||t().f[e.dataset.c];e.classList.toggle('falta',!v)});
+ $('idioma').textContent=S.lang=='es'?'English':'Español';$('idioma').lang=S.lang=='es'?'en':'es';
+ $('orden').innerHTML=Object.entries(t().o).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('orden').value=S.orden;
+ $('pasos').innerHTML=t().pasos.map(([a,b])=>`<li><div><h3>${a}</h3><p>${b}</p></div></li>`).join('');
+ $('saber').innerHTML=t().saber.map(([a,b])=>`<div><dt>${a}</dt><dd>${typeof b=='function'?b(TIENDA.garantiaDias??hueco(t().f.dias)):b}</dd></div>`).join('');
+}
+function buscador(){
+ for(const c of CAMPOS){
+  const v=[...new Set(LLANTAS.filter(x=>pasa(x,c)).map(x=>x[c]))].sort((a,b)=>a-b);
+  $(c).innerHTML=`<option value="">${t().cualquiera}</option>`+v.map(n=>`<option>${n}</option>`).join('');$(c).value=S.f[c];
+ }
+ [['ta','ancho','205'],['tp','perfil','55'],['tr','rin','16']].forEach(([i,c,d])=>{$(i).textContent=S.f[c]||d;$(i).classList.toggle('on',!!S.f[c])});
+}
+function lista(){
+ const l=LLANTAS.filter(x=>pasa(x)).sort((a,b)=>S.orden=='medida'?a.rin-b.rin||a.ancho-b.ancho:b[S.orden]-a[S.orden]);
+ $('ver').textContent=t().ver(suma(l));$('cuenta').textContent=t().cuenta(l.length,suma(l));
+ $('vacio').hidden=l.length>0;$('items').hidden=!l.length;$('mas').hidden=l.length<=ver;
+ $('items').innerHTML=l.slice(0,ver).map(x=>{const n=S.carro[x.id]||0,lleno=n>=x.cantidad;return `<li>
+  <div class="foto">${x.foto?`<img src="${esc(x.foto)}" alt="${medida(x)}" loading="lazy">`:'<svg aria-hidden="true"><use href="#mini"/></svg>'}${x.ejemplo?`<span>${t().ejemplo}</span>`:''}</div>
+  <div><h3>${medida(x)}</h3><dl>
+   <dt>${t().marca}</dt><dd>${x.marca?esc(x.marca):hueco(t().f.marca)}</dd>
+   <dt>${t().labrado}</dt><dd>${x.labrado}/32<span class="barra"><i style="width:${Math.min(100,x.labrado*10)}%"></i></span></dd>
+   <dt>${t().anio}</dt><dd>${x.anio}</dd><dt>${t().cantidad}</dt><dd>${x.cantidad}</dd></dl>
+  <div class="pie"><span class="precio">${x.precio==null?hueco(t().precio):usd(x.precio)}</span>
+  <button class="rojo" data-add="${x.id}" ${lleno?'disabled':''} aria-label="${lleno?t().agotada:t().agregar} ${medida(x)}">${lleno?t().agotada:t().agregar}</button></div>
+  ${n?`<p class="nota">${t().en(n)}</p>`:''}</div></li>`}).join('');
+}
+const enCarro=()=>Object.entries(S.carro).filter(([,n])=>n>0).map(([id,n])=>[porId(id),n]);
+const total=c=>c.some(([x])=>x.precio==null)?null:c.reduce((a,[x,n])=>a+x.precio*n,0);
+function carro(){
+ const c=enCarro();$('num').textContent=c.reduce((a,[,n])=>a+n,0);
+ $('tcaja').textContent=$('vMsg').hidden?t().tcarro:t().tmsg;$('entrega').hidden=!c.length;
+ $('carro').innerHTML=c.length?c.map(([x,n])=>`<li class="fila"><div><strong>${medida(x)}</strong><small>${t().labrado} ${x.labrado}/32, ${x.anio}. ${t().de(x.cantidad)}</small></div>
+  <div class="cant"><button data-menos="${x.id}" aria-label="${t().quitar} ${medida(x)}">−</button><output>${n}</output><button data-mas="${x.id}" aria-label="${t().poner} ${medida(x)}" ${n>=x.cantidad?'disabled':''}>+</button></div></li>`).join(''):`<li>${t().cvacio}</li>`;
+ const s=total(c);$('total').innerHTML=s==null?hueco(t().por):usd(s);
+ $('e-envio').checked=S.entrega=='envio';$('e-recogida').checked=S.entrega=='recogida';
+ $('cZip').hidden=S.entrega!='envio';if($('zip').value!==S.zip)$('zip').value=S.zip;
+ $('nEnt').textContent=S.entrega=='envio'?t().nEnvio:S.entrega=='recogida'?t().nRec:'';$('nEnt').hidden=!S.entrega;
+}
+function mueve(id,d){const x=porId(id),n=Math.max(0,Math.min(x.cantidad,(S.carro[id]||0)+d));if(n)S.carro[id]=n;else delete S.carro[id];guarda();lista();carro()}
+function mensaje(){
+ const c=enCarro(),s=total(c),L=t();
+ return [L.hola,'',...c.map(([x,n])=>`${n} x ${medida(x)}${x.marca?' '+x.marca:''} (${L.labrado.toLowerCase()} ${x.labrado}/32, ${x.anio})${x.precio==null?'':' '+usd(x.precio*n)}`),'',`${L.mt}: ${S.entrega=='envio'?`${L.envio}, ZIP ${S.zip}`:L.recogida}`,`${L.total}: ${s==null?L.por:usd(s)}`].join('\n');
+}
+function vista(msg){$('vMsg').hidden=!msg;$('vCarro').hidden=msg;carro();$('caja').scrollTop=0}
+function todo(){textos();buscador();lista();carro()}
+
+$('idioma').onclick=()=>{S.lang=S.lang=='es'?'en':'es';guarda();todo();if(!$('vMsg').hidden)$('msg').textContent=mensaje()};
+CAMPOS.forEach(c=>$(c).onchange=e=>{S.f[c]=e.target.value;ver=PAG;giro+=33;$('giro').style.transform=`rotate(${giro}deg)`;guarda();buscador();lista()});
+const limpia=()=>{S.f={ancho:'',perfil:'',rin:''};ver=PAG;guarda();buscador();lista()};
+$('limpiar').onclick=limpia;$('todas').onclick=limpia;
+$('busca').onsubmit=e=>{e.preventDefault();$('llantas').scrollIntoView()};
+$('orden').onchange=e=>{S.orden=e.target.value;guarda();lista()};
+$('mas').onclick=()=>{ver+=PAG;lista()};
+$('items').onclick=e=>{const b=e.target.closest('[data-add]');if(b){const id=b.dataset.add;mueve(id,1);document.querySelector(`[data-add="${id}"]`)?.focus({preventScroll:true})}};
+$('carro').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.mas?'mas':'menos',id=b.dataset[k];mueve(id,k=='mas'?1:-1);(document.querySelector(`#carro [data-${k}="${id}"]:not(:disabled)`)||$('cerrar')).focus()};
+$('abrir').onclick=()=>{$('err').hidden=true;vista(false);$('caja').showModal()};
+$('cerrar').onclick=()=>$('caja').close();$('volver').onclick=()=>vista(false);
+$('caja').onclick=e=>{if(e.target===$('caja'))$('caja').close()};
+document.querySelectorAll('[name=e]').forEach(r=>r.onchange=()=>{S.entrega=r.value;$('err').hidden=true;guarda();carro()});
+$('zip').oninput=e=>{S.zip=e.target.value=e.target.value.replace(/\D/g,'').slice(0,5);$('err').hidden=true;guarda()};
+$('pedir').onclick=()=>{
+ const f=!S.entrega?'e1':S.entrega=='envio'&&S.zip.length!=5?'e2':'';
+ $('err').hidden=!f;if(f){$('err').textContent=t()[f];if(f=='e2')$('zip').focus();return}
+ const m=mensaje(),num=TIENDA.whatsapp.replace(/\D/g,'');$('msg').textContent=m;
+ $('wa').hidden=!num;if(num)$('wa').href=`https://wa.me/${num}?text=${encodeURIComponent(m)}`;
+ $('aviso').textContent=num?t().conNum:t().sinNum;vista(true);
+};
+todo();
+}
+</script>
+</body>
+</html>
