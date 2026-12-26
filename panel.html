@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel de Colombia Tires</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{color-scheme:light;--red:#b01020;--deep:#8a0b18;--black:#121213;--gray:#ececee;--mid:#5c5c61;--line:#d3d3d7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--black);background:#fff;font:16px/1.45 Saira,"Arial Narrow",Arial,sans-serif}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2{font-stretch:80%;line-height:1.1}h1{font-size:23px}h2{font-size:30px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:46px;border:0;border-radius:4px;padding:0 16px;font-weight:650;cursor:pointer;background:var(--gray)}
+button:disabled{color:#9a9a9f;cursor:default}
+.rojo{background:var(--red);color:#fff}.rojo:hover{background:var(--deep)}.rojo:disabled{background:#77777c;color:#fff}
+.negro{background:var(--black);color:#fff}
+input,textarea{width:100%;border:2px solid var(--black);border-radius:4px;background:#fff;padding:10px 12px;font-size:17px}
+input{height:50px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--black);color:#fff}
+header>div,main{max-width:760px;margin:auto;padding-inline:18px}
+header>div{display:flex;justify-content:space-between;align-items:center;height:64px}
+header button{background:none;border:1.5px solid #77777c;color:#fff}
+main{padding-block:26px 60px;display:grid;gap:22px}
+form,.bloque{display:grid;gap:14px}
+label{font-weight:600;display:grid;gap:6px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button[aria-pressed=true]{background:var(--black);color:#fff}
+.aviso{background:var(--gray);border-radius:4px;padding:12px 14px;font-weight:600}
+.aviso.mal{background:#f8e3e5;color:var(--deep)}
+.nota{color:var(--mid);font-size:15px}
+.lista{border-top:3px solid var(--black)}
+.lista>li{padding:16px 0;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lista h3{font-size:26px;font-stretch:80%;line-height:1.1}
+.estado{font-size:14px;font-weight:650;padding:3px 10px;border-radius:3px;background:var(--gray)}
+.estado.pendiente{background:var(--red);color:#fff}
+.estado.confirmado{background:var(--black);color:#fff}
+.cant{display:flex;align-items:center;gap:6px}
+.cant button{width:50px;padding:0;font-size:23px}
+.cant output{min-width:44px;text-align:center;font-size:22px;font-weight:750}
+.precio{display:flex;gap:8px;align-items:center;font-weight:600}
+.precio input{width:112px}
+.borrar{background:none;color:var(--mid);text-decoration:underline;padding:0 4px;font-weight:500}
+.tres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tres label:first-child{grid-column:1/-1}
+details{border:1.5px solid var(--line);border-radius:4px;padding:0 14px}
+summary{font-weight:650;min-height:50px;display:flex;align-items:center;cursor:pointer}
+details[open]{padding-bottom:16px}
+@media(min-width:600px){.tres{grid-template-columns:2fr 1fr 1fr}.tres label:first-child{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div><h1>Panel de Colombia Tires</h1><button id="salir" hidden>Salir</button></div></header>
+<main>
+ <p class="aviso" id="aviso" role="status" hidden></p>
+ <form id="entrar" hidden>
+  <h2>Entrar</h2>
+  <label>Correo<input id="correo" type="email" autocomplete="username" required></label>
+  <label>Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
+  <button class="rojo" id="bEntrar">Entrar</button>
+ </form>
+ <div class="bloque" id="dentro" hidden>
+  <div class="tabs"><button id="tPedidos" aria-pressed="true">Pedidos</button><button id="tMedidas" aria-pressed="false">Medidas</button></div>
+  <section class="bloque" id="vPedidos">
+   <div class="fila"><h2>Pedidos</h2><button id="recargar">Actualizar</button></div>
+   <ul class="lista" id="pedidos"></ul>
+  </section>
+  <section class="bloque" id="vMedidas" hidden>
+   <div class="fila"><h2>Medidas</h2><span class="nota" id="resumen"></span></div>
+   <details id="dNueva"><summary>Agregar una medida</summary>
+    <form id="nueva"><div class="tres">
+     <label>Medida<input id="nMedida" placeholder="205/55 R16" autocomplete="off" required></label>
+     <label>Cantidad<input id="nCantidad" inputmode="numeric" required></label>
+     <label>Precio de cada una<input id="nPrecio" inputmode="decimal" placeholder="$"></label></div>
+     <button class="rojo">Guardar medida</button></form></details>
+   <details id="dLista"><summary>Cargar una lista completa</summary>
+    <form id="masiva"><label for="texto">Una medida por línea: medida, cantidad, precio</label>
+     <textarea id="texto" rows="6" placeholder="205/55 R16, 6, 45&#10;225/65 R17, 2, 50"></textarea>
+     <p class="nota">También puedes copiar y pegar las tres columnas de Excel o Google Sheets. Si la medida ya existe, se cambia su cantidad y su precio.</p>
+     <button class="rojo" id="bMasiva">Cargar lista</button></form></details>
+   <label>Buscar<input id="buscar" type="search" placeholder="205/55 R16 o R17" autocomplete="off"></label>
+   <ul class="lista" id="medidas"></ul>
+  </section>
+ </div>
+</main>
+<script src="tienda.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),LLAVE='ct-panel';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),usd=n=>'$'+Number(n).toFixed(2);
+let ses=null,M=[],P=[],porBorrar=null,porCancelar=null;
+try{ses=JSON.parse(localStorage.getItem(LLAVE))}catch{}
+const guardaSes=s=>{ses=s&&{token:s.access_token,renovar:s.refresh_token,vence:Date.now()+s.expires_in*1000};try{ses?localStorage.setItem(LLAVE,JSON.stringify(ses)):localStorage.removeItem(LLAVE)}catch{}};
+const di=(m,mal)=>{$('aviso').textContent=m;$('aviso').hidden=!m;$('aviso').classList.toggle('mal',!!mal);if(m)scrollTo({top:0})};
+const pantalla=d=>{$('entrar').hidden=d;$('dentro').hidden=!d;$('salir').hidden=!d};
+
+let renovando=null;
+async function token(){
+ if(!ses)throw Object.assign(new Error('sesion'),{estado:401});
+ if(ses.vence-Date.now()<60000)await(renovando??=api('/auth/v1/token?grant_type=refresh_token',{metodo:'POST',datos:{refresh_token:ses.renovar}}).then(guardaSes).finally(()=>renovando=null));
+ return ses.token;
+}
+const llama=async(ruta,o={})=>api(ruta,{...o,token:await token()});
+const rpc=(f,datos={})=>llama('/rest/v1/rpc/'+f,{metodo:'POST',datos});
+function error(e){
+ if(e.estado==401||e.codigo=='refresh_token_not_found'){guardaSes(null);pantalla(false);return di('Tu sesión terminó. Entra otra vez.',true)}
+ di({faltan_llantas:`No alcanzan las llantas de ${e.detalle}. Revisa la cantidad en Medidas.`,pedido_cancelado:'Ese pedido ya estaba cancelado.'}[e.message]||(e.codigo=='23505'?'Esa medida ya existe. Búscala en la lista y cambia la cantidad.':'No se pudo guardar. Revisa tu internet e intenta otra vez.'),true);
+}
+const seguro=f=>async(...a)=>{try{await f(...a)}catch(e){error(e)}};
+
+async function traeMedidas(){const l=[];for(let i=0;;i+=1000){const p=await llama('/rest/v1/medidas?select=id,ancho,perfil,rin,cantidad,precio&order=rin,ancho,perfil,id',{cabeceras:{Range:`${i}-${i+999}`}});l.push(...p);if(p.length<1000)break}M=l;pintaMedidas()}
+async function traePedidos(){P=await llama('/rest/v1/pedidos?select=id,estado,entrega,zip,total,creado,pedido_llantas(medida,cantidad,precio)&order=creado.desc&limit=100');pintaPedidos()}
+const orden={pendiente:0,confirmado:1,cancelado:2};
+function pintaPedidos(){
+ const n=P.filter(p=>p.estado=='pendiente').length;$('tPedidos').textContent=n?`Pedidos (${n})`:'Pedidos';
+ $('pedidos').innerHTML=[...P].sort((a,b)=>orden[a.estado]-orden[b.estado]).map(p=>`<li><div class="fila"><h3>#${p.id}</h3><span class="estado ${p.estado}">${{pendiente:'Pendiente',confirmado:'Confirmado',cancelado:'Cancelado'}[p.estado]}</span></div>
+  <div>${p.pedido_llantas.map(l=>`<div><b>${l.cantidad} x ${esc(l.medida)}</b>${l.precio==null?'':' a '+usd(l.precio)+' cada una'}</div>`).join('')}</div>
+  <p>${p.entrega=='envio'?'Envío al ZIP '+esc(p.zip):'Recogida'}. Total: <b>${p.total==null?'por definir':usd(p.total)}</b><br><span class="nota">${new Date(p.creado).toLocaleString('es-US',{dateStyle:'medium',timeStyle:'short'})}</span></p>
+  ${p.estado=='cancelado'?'':`<div class="fila">${p.estado=='pendiente'?`<button class="rojo" data-ok="${p.id}">Confirmar venta</button>`:''}<button data-no="${p.id}" ${porCancelar==p.id?'class="negro"':''}>${porCancelar==p.id?'Sí, cancelar pedido':'Cancelar pedido'}</button></div>`}</li>`).join('')||'<li>Todavía no hay pedidos.</li>';
+}
+function pintaMedidas(){
+ const q=$('buscar').value.toUpperCase().replace(/[^0-9R]/g,''),l=M.filter(x=>nombreMedida(x).replace(/[^0-9R]/g,'').includes(q));
+ $('resumen').textContent=`${M.length} medidas, ${M.reduce((a,x)=>a+x.cantidad,0)} llantas`;
+ $('medidas').innerHTML=l.map(x=>`<li><div class="fila"><div><h3>${nombreMedida(x)}</h3>${x.cantidad?'':'<span class="nota">Agotada: no sale en la tienda</span>'}</div>
+  <div class="cant"><button data-c="-1" data-id="${x.id}" aria-label="Quitar una ${nombreMedida(x)}" ${x.cantidad?'':'disabled'}>−</button><output>${x.cantidad}</output><button data-c="1" data-id="${x.id}" aria-label="Sumar una ${nombreMedida(x)}">+</button></div></div>
+  <div class="fila"><label class="precio">Precio $<input data-p="${x.id}" inputmode="decimal" value="${x.precio??''}" placeholder="Falta" aria-label="Precio de ${nombreMedida(x)}"></label><button class="borrar" data-b="${x.id}">${porBorrar==x.id?'Sí, borrar medida':'Borrar'}</button></div></li>`).join('')||`<li>${M.length?'No hay medidas con esa búsqueda.':'Todavía no hay medidas. Agrega la primera arriba.'}</li>`;
+}
+const leeMedida=s=>{const m=String(s).toUpperCase().match(/^\D*(\d{3})\D+(\d{2})\D+(\d{2})\D*$/);return m&&{ancho:+m[1],perfil:+m[2],rin:+m[3]}};
+const rango=x=>x&&x.ancho>=100&&x.ancho<=400&&x.perfil>=20&&x.perfil<=95&&x.rin>=10&&x.rin<=30;
+const leePrecio=s=>{s=String(s??'').replace(/[$\s]/g,'').replace(',','.');if(!s)return null;const n=Number(s);return n>0&&n<1e6?Math.round(n*100)/100:NaN};
+const leeCantidad=s=>/^\s*\d{1,5}\s*$/.test(s??'')?Number(s):NaN;
+const cambia=(id,d)=>llama('/rest/v1/medidas?id=eq.'+id,{metodo:'PATCH',datos:{...d,actualizado:new Date().toISOString()},cabeceras:{Prefer:'return=representation'}}).then(r=>{if(!r.length)throw new Error('nada')});
+
+async function abre(){
+ if(!await rpc('soy_admin')){guardaSes(null);pantalla(false);return di('Ese correo todavía no tiene permiso para usar el panel.',true)}
+ pantalla(true);await Promise.all([traePedidos(),traeMedidas()]);
+}
+$('entrar').onsubmit=async e=>{e.preventDefault();di('');$('bEntrar').disabled=true;
+ try{guardaSes(await api('/auth/v1/token?grant_type=password',{metodo:'POST',datos:{email:$('correo').value.trim(),password:$('clave').value}}));$('clave').value='';await abre()}
+ catch(e){if(e.codigo=='invalid_credentials')di('El correo o la contraseña no coinciden.',true);else di('No se pudo entrar. Revisa tu internet e intenta otra vez.',true)}
+ finally{$('bEntrar').disabled=false}};
+$('salir').onclick=async()=>{const t=ses?.token;guardaSes(null);pantalla(false);di('');try{await api('/auth/v1/logout?scope=local',{metodo:'POST',token:t})}catch{}};
+const tab=m=>{$('vMedidas').hidden=!m;$('vPedidos').hidden=m;$('tMedidas').setAttribute('aria-pressed',m);$('tPedidos').setAttribute('aria-pressed',!m);di('')};
+$('tPedidos').onclick=()=>tab(false);$('tMedidas').onclick=()=>tab(true);
+$('recargar').onclick=seguro(async()=>{di('');await traePedidos();di('Pedidos actualizados.')});
+$('buscar').oninput=pintaMedidas;
+$('pedidos').onclick=seguro(async e=>{const b=e.target.closest('button');if(!b)return;const{ok,no}=b.dataset;
+ if(no&&porCancelar!=no){porCancelar=no;return pintaPedidos()}
+ b.disabled=true;porCancelar=null;
+ try{await rpc('cambiar_pedido',{p_pedido:+(ok||no),p_estado:ok?'confirmado':'cancelado'});await Promise.all([traePedidos(),traeMedidas()]);di(ok?`Pedido #${ok} confirmado. Las llantas ya se restaron.`:`Pedido #${no} cancelado.`)}
+ finally{pintaPedidos()}});
+$('medidas').onclick=seguro(async e=>{const b=e.target.closest('button');if(!b)return;const{c,id,b:borra}=b.dataset;
+ if(c){b.disabled=true;try{const n=await rpc('ajustar_cantidad',{p_medida:+id,p_cambio:+c});M.find(x=>x.id==id).cantidad=n}finally{pintaMedidas()}document.querySelector(`[data-id="${id}"][data-c="${c}"]`)?.focus();return}
+ if(porBorrar!=borra){porBorrar=borra;return pintaMedidas()}
+ porBorrar=null;await llama('/rest/v1/medidas?id=eq.'+borra,{metodo:'DELETE'});await traeMedidas();di('Medida borrada.')});
+$('medidas').onchange=seguro(async e=>{const id=e.target.dataset.p;if(!id)return;const precio=leePrecio(e.target.value);
+ if(Number.isNaN(precio)){pintaMedidas();return di('Ese precio no es válido. Escribe solo el número, por ejemplo 45.',true)}
+ await cambia(id,{precio});const x=M.find(x=>x.id==id);x.precio=precio;pintaMedidas();di(`Precio de ${nombreMedida(x)} guardado.`)});
+$('nueva').onsubmit=seguro(async e=>{e.preventDefault();const m=leeMedida($('nMedida').value),cantidad=leeCantidad($('nCantidad').value),precio=leePrecio($('nPrecio').value);
+ if(!rango(m))return di('Escribe la medida así: 205/55 R16.',true);if(Number.isNaN(cantidad))return di('Escribe la cantidad con un número.',true);if(Number.isNaN(precio))return di('Escribe el precio con un número.',true);
+ await llama('/rest/v1/medidas',{metodo:'POST',datos:{...m,cantidad,precio}});e.target.reset();await traeMedidas();di(`${nombreMedida(m)} guardada.`)});
+$('masiva').onsubmit=seguro(async e=>{e.preventDefault();const mal=[],l=new Map();
+ $('texto').value.split('\n').forEach((s,i)=>{if(!s.trim())return;const[a,b,c]=s.includes('\t')?s.split('\t'):s.split(/[,;]/),m=leeMedida(a),cantidad=leeCantidad(b),precio=leePrecio(c);
+  if(!rango(m)||Number.isNaN(cantidad)||Number.isNaN(precio))mal.push(i+1);else l.set(nombreMedida(m),{...m,cantidad,precio})});
+ if(mal.length)return di(`No se cargó nada. Revisa ${mal.length==1?'la línea':'las líneas'} ${mal.slice(0,10).join(', ')}${mal.length>10?'…':''}.`,true);
+ if(!l.size)return di('Pega primero la lista.',true);
+ $('bMasiva').disabled=true;
+ try{const ya=new Map(M.map(x=>[nombreMedida(x),x])),nuevas=[],viejas=[];for(const[k,x]of l)ya.has(k)?viejas.push([ya.get(k).id,x]):nuevas.push(x);
+  if(nuevas.length)await llama('/rest/v1/medidas',{metodo:'POST',datos:nuevas});
+  for(const[id,x]of viejas)await cambia(id,{cantidad:x.cantidad,precio:x.precio});
+  $('texto').value='';di(`Lista cargada: ${nuevas.length} nuevas y ${viejas.length} actualizadas.`)}
+ finally{$('bMasiva').disabled=false;await traeMedidas()}});
+if(ses)seguro(abre)();else pantalla(false);
+}
+</script>
+</body>
+</html>

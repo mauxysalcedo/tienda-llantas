@@ -68,6 +68,7 @@ select,input{width:100%;height:52px;border:2px solid var(--white);border-radius:
 #items .precio .falta{font-size:15px}
 .rojo{background:var(--red);color:var(--white)}
 .rojo:hover{background:var(--deep)}
+.rojo:disabled{background:#55555a;color:#e4e4e6;cursor:default}
 .vacio{padding:36px 0;display:grid;gap:14px;justify-items:start;border-top:3px solid var(--black)}
 .vacio strong{font-size:22px}
 .negro{background:var(--black);color:var(--white)}
@@ -136,7 +137,7 @@ pre{margin:0;background:var(--gray);padding:16px;font:inherit;white-space:pre-wr
 </style>
 </head>
 <body>
-<div class="demo"><div class="wrap" data-t="demo"></div></div>
+<div class="demo" id="demo"><div class="wrap" data-t="demo"></div></div>
 <header><div class="wrap">
  <b><span class="falta" data-c="nombre"></span></b>
  <button id="idioma"></button>
@@ -165,7 +166,7 @@ pre{margin:0;background:var(--gray);padding:16px;font:inherit;white-space:pre-wr
  <div class="rines" id="rines"></div>
  <p class="cuenta" id="cuenta" aria-live="polite"></p>
  <ul id="items"></ul>
- <div class="vacio" id="vacio" hidden><strong data-t="vacio"></strong><p data-t="vacio2"></p><button class="negro" id="todas" data-t="todas"></button></div>
+ <div class="vacio" id="vacio" hidden><strong id="v1"></strong><p id="v2"></p><button class="negro" id="todas"></button></div>
  <button class="negro" id="mas" data-t="mas" hidden></button>
 </div></section>
 
@@ -191,9 +192,9 @@ pre{margin:0;background:var(--gray);padding:16px;font:inherit;white-space:pre-wr
    <label id="cZip"><span data-t="zip"></span><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label>
    <p class="nota" id="nEnt"></p>
    <div class="total"><span data-t="total"></span><span id="total"></span></div>
-   <p class="error" id="err" role="alert" hidden></p>
    <button class="rojo pedir" id="pedir" data-t="pedir"></button>
   </div>
+  <p class="error" id="err" role="alert" hidden></p>
  </div>
  <div id="vMsg" style="display:grid;gap:18px" hidden>
   <p data-t="msg1"></p><pre id="msg"></pre>
@@ -203,15 +204,14 @@ pre{margin:0;background:var(--gray);padding:16px;font:inherit;white-space:pre-wr
  </div>
 </div></dialog>
 
+<script src="tienda.js"></script>
 <script>
 {
-/* ===== DATOS DE LA TIENDA: lo que está vacío sale en la página como espacio marcado ===== */
-const TIENDA={nombre:'Colombia Tires',ciudad:'',whatsapp:'',correo:'',garantiaDias:null};
-
-/* ===== MEDIDAS DE EJEMPLO: ancho, perfil, rin, cantidad. Se borran al conectar la base de datos. precio:null = por definir ===== */
-const LLANTAS=[
- [185,65,15,2],[195,65,15,3],[205,55,16,6],[215,60,16,1],[215,55,17,4],[225,45,17,2],[225,65,17,2],[235,65,17,1],[265,70,17,4],[225,60,18,3],[235,45,18,4],[245,45,19,2],[275,55,20,4]
+/* Medidas de ejemplo: solo se usan cuando MUESTRA es true en tienda.js */
+const EJEMPLOS=[
+ [195,65,15,3],[205,55,16,6],[215,60,16,1],[215,55,17,4],[225,45,17,2],[225,65,17,2],[235,65,17,1],[265,70,17,4],[225,60,18,3],[235,45,18,4],[245,45,19,2],[275,55,20,4]
 ].map(([ancho,perfil,rin,cantidad])=>({id:`${ancho}-${perfil}-${rin}`,ancho,perfil,rin,cantidad,precio:null}));
+let LLANTAS=MUESTRA?EJEMPLOS:[],estado=MUESTRA?'listo':'cargando',ultimo=null;
 
 const T={es:{
  demo:'Muestra de diseño. Las medidas y cantidades son ejemplos y lo marcado con línea punteada falta por llenar.',
@@ -219,13 +219,13 @@ const T={es:{
  ancho:'Ancho',perfil:'Perfil',rin:'Rin',limpiar:'Limpiar',cualquiera:'Todos',
  ver:n=>n==1?'Ver 1 llanta':`Ver ${n} llantas`,cuenta:(m,u)=>`${m} ${m==1?'medida':'medidas'}, ${u} ${u==1?'llanta':'llantas'}`,
  precio:'Precio',agregar:'Agregar',agotada:'Ya tienes todas',
- escoge:'Escoge por medida',escoge2:'Toca tu rin, busca tu medida y agrega las que necesitas.',todosR:'Todos los rines',n:n=>n==1?'Queda 1':`Quedan ${n}`,vacio:'No hay llantas en esa medida',vacio2:'Cambia uno de los tres números o mira todo lo disponible.',todas:'Ver todas las llantas',mas:'Ver más medidas',
+ escoge:'Escoge por medida',escoge2:'Toca tu rin, busca tu medida y agrega las que necesitas.',todosR:'Todos los rines',n:n=>n==1?'Queda 1':`Quedan ${n}`,cargando:'Cargando medidas…',falla:'No pudimos cargar las medidas',falla2:'Revisa tu internet y toca el botón.',otra:'Intentar otra vez',pronto:'Todavía no hay medidas publicadas',pronto2:'Vuelve pronto.',guardando:'Guardando pedido…',ePedido:'No se pudo guardar el pedido. Intenta otra vez.',eStock:'Alguien compró antes que tú. Ajustamos tu carrito a lo que queda; revísalo.',num:n=>`Pedido #${n}`,vacio:'No hay llantas en esa medida',vacio2:'Cambia uno de los tres números o mira todo lo disponible.',todas:'Ver todas las llantas',mas:'Ver más medidas',
  como:'Cómo comprar',pasos:[['Busca tu medida','Está escrita en el costado de tu llanta. Elige ancho, perfil y rin.'],['Arma tu carrito','Elige cuántas quieres y si prefieres envío o recogida.'],['Pide por WhatsApp','El mensaje ya va escrito con tu pedido. Solo tócalo para enviarlo.']],
  antes:'Antes de comprar',saber:[['Solo la llanta','No hacemos instalación. El rin no está incluido.'],['Marca, labrado y año','Te los confirmamos por WhatsApp antes de cerrar tu pedido.'],['Envío o recogida','Te enviamos las llantas o las recoges en New Jersey.'],['Garantía',d=>`${d} días.`]],
  correo:'Correo',cerrar:'Cerrar',tcarro:'Tu carrito',tmsg:'Tu pedido',cvacio:'Tu carrito está vacío. Busca tu medida y toca Agregar.',de:n=>n==1?'Hay 1 disponible':`Hay ${n} disponibles`,quitar:'Quitar una',poner:'Agregar una',
  entrega:'¿Cómo la quieres recibir?',envio:'Envío',recogida:'Recogida',zip:'Código ZIP',nEnvio:'El costo del envío te lo confirmamos por WhatsApp.',nRec:'La dirección y la hora te las confirmamos por WhatsApp.',
  cu:'cada una',total:'Total de llantas',pedir:'Pedir por WhatsApp',e1:'Elige envío o recogida.',e2:'Escribe un ZIP de 5 números.',
- msg1:'Este es el mensaje que se envía:',abrirwa:'Abrir WhatsApp',volver:'Volver al carrito',sinNum:'Muestra: falta el número de WhatsApp de la tienda y el pedido todavía no se guarda.',conNum:'Muestra: el pedido todavía no se guarda.',
+ msg1:'Este es el mensaje que se envía:',abrirwa:'Abrir WhatsApp',volver:'Volver al carrito',sinNum:'Muestra: falta el número de WhatsApp de la tienda y el pedido todavía no se guarda.',conNum:'Muestra: el pedido todavía no se guarda.',falta:'Tu pedido quedó guardado. Falta poner el número de WhatsApp de la tienda.',listo:'Tu pedido quedó guardado. Envía el mensaje para confirmarlo.',
  hola:'Hola, quiero pedir estas llantas:',mt:'Entrega',por:'Por definir',
  f:{nombre:'Nombre de la tienda',ciudad:'Ciudad',whatsapp:'Número',correo:'Correo de la tienda',dias:'Días'}
 },en:{
@@ -234,13 +234,13 @@ const T={es:{
  ancho:'Width',perfil:'Aspect ratio',rin:'Rim',limpiar:'Clear',cualquiera:'All',
  ver:n=>n==1?'See 1 tire':`See ${n} tires`,cuenta:(m,u)=>`${m} ${m==1?'size':'sizes'}, ${u} ${u==1?'tire':'tires'}`,
  precio:'Price',agregar:'Add',agotada:'You have them all',
- escoge:'Shop by size',escoge2:'Tap your rim, find your size and add as many as you need.',todosR:'All rims',n:n=>`${n} left`,vacio:'No tires in that size',vacio2:'Change one of the three numbers or browse everything available.',todas:'See all tires',mas:'See more sizes',
+ escoge:'Shop by size',escoge2:'Tap your rim, find your size and add as many as you need.',todosR:'All rims',n:n=>`${n} left`,cargando:'Loading sizes…',falla:'We could not load the sizes',falla2:'Check your internet and tap the button.',otra:'Try again',pronto:'No sizes listed yet',pronto2:'Check back soon.',guardando:'Saving order…',ePedido:'We could not save the order. Try again.',eStock:'Someone bought before you. We adjusted your cart to what is left; please check it.',num:n=>`Order #${n}`,vacio:'No tires in that size',vacio2:'Change one of the three numbers or browse everything available.',todas:'See all tires',mas:'See more sizes',
  como:'How to buy',pasos:[['Find your size','It is printed on the side of your tire. Choose width, aspect ratio and rim.'],['Fill your cart','Choose how many you want, and shipping or pickup.'],['Order on WhatsApp','The message already has your order written out. Just tap send.']],
  antes:'Before you buy',saber:[['Tire only','We do not install tires. The rim is not included.'],['Brand, tread and year','We confirm them on WhatsApp before closing your order.'],['Shipping or pickup','We ship your tires, or you pick them up in New Jersey.'],['Warranty',d=>`${d} days.`]],
  correo:'Email',cerrar:'Close',tcarro:'Your cart',tmsg:'Your order',cvacio:'Your cart is empty. Find your size and tap Add.',de:n=>`${n} available`,quitar:'Remove one',poner:'Add one',
  entrega:'How do you want to get them?',envio:'Shipping',recogida:'Pickup',zip:'ZIP code',nEnvio:'We confirm the shipping cost on WhatsApp.',nRec:'We confirm the address and time on WhatsApp.',
  cu:'each',total:'Tire total',pedir:'Order on WhatsApp',e1:'Choose shipping or pickup.',e2:'Enter a 5-digit ZIP code.',
- msg1:'This is the message that gets sent:',abrirwa:'Open WhatsApp',volver:'Back to cart',sinNum:'Preview: the shop’s WhatsApp number is missing and orders are not saved yet.',conNum:'Preview: orders are not saved yet.',
+ msg1:'This is the message that gets sent:',abrirwa:'Open WhatsApp',volver:'Back to cart',sinNum:'Preview: the shop’s WhatsApp number is missing and orders are not saved yet.',conNum:'Preview: orders are not saved yet.',falta:'Your order is saved. The shop’s WhatsApp number is still missing.',listo:'Your order is saved. Send the message to confirm it.',
  hola:'Hi, I want to order these tires:',mt:'Delivery',por:'To be confirmed',
  f:{nombre:'Shop name',ciudad:'City',whatsapp:'Number',correo:'Shop email',dias:'Days'}
 }};
@@ -249,10 +249,10 @@ const $=i=>document.getElementById(i),CAMPOS=['ancho','perfil','rin'],PAG=12;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 let S={lang:'es',carro:{},f:{ancho:'',perfil:'',rin:''},entrega:'',zip:''},ver=PAG;
 try{const g=JSON.parse(localStorage.getItem('llantas-v1'));if(g)S={...S,...g}}catch{}
-const porId=id=>LLANTAS.find(x=>x.id===id);
-for(const id in S.carro){const x=porId(id);if(!x)delete S.carro[id];else S.carro[id]=Math.min(S.carro[id],x.cantidad)}
+const porId=id=>LLANTAS.find(x=>String(x.id)===String(id));
+const ajustaCarro=()=>{for(const id in S.carro){const x=porId(id);if(!x)delete S.carro[id];else S.carro[id]=Math.min(S.carro[id],x.cantidad)}};
 const guarda=()=>{try{localStorage.setItem('llantas-v1',JSON.stringify(S))}catch{}};
-const t=()=>T[S.lang],medida=x=>`${x.ancho}/${x.perfil} R${x.rin}`,usd=n=>'$'+n.toFixed(2);
+const t=()=>T[S.lang],medida=nombreMedida,usd=n=>'$'+n.toFixed(2);
 const hueco=s=>`<span class="falta">${esc(s)}</span>`;
 const pasa=(x,salvo)=>CAMPOS.every(c=>c===salvo||!S.f[c]||x[c]==S.f[c]);
 const suma=l=>l.reduce((a,x)=>a+x.cantidad,0);
@@ -281,11 +281,14 @@ function cantidad(x,n){return `<div class="cant"><button data-menos="${x.id}" ar
 function lista(){
  const l=LLANTAS.filter(x=>pasa(x)).sort((a,b)=>a.rin-b.rin||a.ancho-b.ancho||a.perfil-b.perfil);
  $('ver').textContent=t().ver(suma(l));$('cuenta').textContent=t().cuenta(l.length,suma(l));$('cuenta').hidden=!l.length;
- $('vacio').hidden=l.length>0;$('items').hidden=!l.length;$('mas').hidden=l.length<=ver;
+ $('vacio').hidden=l.length>0;
+ const [v1,v2,v3]=estado=='cargando'?['cargando']:estado=='falla'?['falla','falla2','otra']:!LLANTAS.length?['pronto','pronto2']:['vacio','vacio2','todas'];
+ $('v1').textContent=t()[v1];$('v2').textContent=v2?t()[v2]:'';$('todas').hidden=!v3;if(v3)$('todas').textContent=t()[v3];
+ $('ver').disabled=!l.length;$('rines').hidden=!LLANTAS.length;$('items').hidden=!l.length;$('mas').hidden=l.length<=ver;
  $('items').innerHTML=l.slice(0,ver).map(x=>{const n=S.carro[x.id]||0;return `<li><div><h3>${medida(x)}</h3><small>${t().n(x.cantidad)}</small><small class="precio">${x.precio==null?hueco(t().precio):usd(x.precio)+' '+t().cu}</small></div>
   ${n?cantidad(x,n):`<button class="negro" data-mas="${x.id}" aria-label="${t().agregar} ${medida(x)}">${t().agregar}</button>`}</li>`}).join('');
 }
-const enCarro=()=>Object.entries(S.carro).filter(([,n])=>n>0).map(([id,n])=>[porId(id),n]);
+const enCarro=()=>Object.entries(S.carro).filter(([id,n])=>n>0&&porId(id)).map(([id,n])=>[porId(id),n]);
 const total=c=>c.some(([x])=>x.precio==null)?null:c.reduce((a,[x,n])=>a+x.precio*n,0);
 function carro(){
  const c=enCarro();$('num').textContent=c.reduce((a,[,n])=>a+n,0);
@@ -298,17 +301,17 @@ function carro(){
  $('nEnt').textContent=S.entrega=='envio'?t().nEnvio:S.entrega=='recogida'?t().nRec:'';$('nEnt').hidden=!S.entrega;
 }
 function mueve(id,d){const x=porId(id),n=Math.max(0,Math.min(x.cantidad,(S.carro[id]||0)+d));if(n)S.carro[id]=n;else delete S.carro[id];guarda();lista();carro()}
-function mensaje(){
+function mensaje(numero){
  const c=enCarro(),s=total(c),L=t();
- return [L.hola,'',...c.map(([x,n])=>`${n} x ${medida(x)}${x.precio==null?'':' '+usd(x.precio*n)}`),'',`${L.mt}: ${S.entrega=='envio'?`${L.envio}, ZIP ${S.zip}`:L.recogida}`,`${L.total}: ${s==null?L.por:usd(s)}`].join('\n');
+ return [L.hola,...(numero?[L.num(numero)]:[]),'',...c.map(([x,n])=>`${n} x ${medida(x)}${x.precio==null?'':' '+usd(x.precio*n)}`),'',`${L.mt}: ${S.entrega=='envio'?`${L.envio}, ZIP ${S.zip}`:L.recogida}`,`${L.total}: ${s==null?L.por:usd(s)}`].join('\n');
 }
 function vista(msg){$('vMsg').hidden=!msg;$('vCarro').hidden=msg;carro();$('caja').scrollTop=0}
 function todo(){textos();buscador();medidas();lista();carro()}
 
-$('idioma').onclick=()=>{S.lang=S.lang=='es'?'en':'es';guarda();todo();if(!$('vMsg').hidden)$('msg').textContent=mensaje()};
+$('idioma').onclick=()=>{S.lang=S.lang=='es'?'en':'es';guarda();todo();if(!$('vMsg').hidden)$('msg').textContent=mensaje(ultimo?.numero)};
 CAMPOS.forEach(c=>$(c).onchange=e=>{S.f[c]=e.target.value;filtra()});
 const limpia=()=>{S.f={ancho:'',perfil:'',rin:''};filtra()};
-$('limpiar').onclick=limpia;$('todas').onclick=limpia;
+$('limpiar').onclick=limpia;$('todas').onclick=()=>estado=='falla'?carga():limpia();
 $('busca').onsubmit=e=>{e.preventDefault();$('llantas').scrollIntoView()};
 $('rines').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.f={ancho:'',perfil:'',rin:b.dataset.rin};filtra();document.querySelector(`[data-rin="${S.f.rin}"]`).focus({preventScroll:true})};
 $('mas').onclick=()=>{ver+=PAG;lista()};
@@ -320,14 +323,34 @@ $('cerrar').onclick=()=>$('caja').close();$('volver').onclick=()=>vista(false);
 $('caja').onclick=e=>{if(e.target===$('caja'))$('caja').close()};
 document.querySelectorAll('[name=e]').forEach(r=>r.onchange=()=>{S.entrega=r.value;$('err').hidden=true;guarda();carro()});
 $('zip').oninput=e=>{S.zip=e.target.value=e.target.value.replace(/\D/g,'').slice(0,5);$('err').hidden=true;guarda()};
-$('pedir').onclick=()=>{
+const falla=k=>{$('err').textContent=t()[k];$('err').hidden=false};
+$('pedir').onclick=async()=>{
  const f=!S.entrega?'e1':S.entrega=='envio'&&S.zip.length!=5?'e2':'';
- $('err').hidden=!f;if(f){$('err').textContent=t()[f];if(f=='e2')$('zip').focus();return}
- const m=mensaje(),num=TIENDA.whatsapp.replace(/\D/g,'');$('msg').textContent=m;
+ $('err').hidden=true;if(f){falla(f);if(f=='e2')$('zip').focus();return}
+ if(!MUESTRA){
+  const datos={p_llantas:enCarro().map(([x,n])=>({id:x.id,cantidad:n})),p_entrega:S.entrega,p_zip:S.entrega=='envio'?S.zip:null},firma=JSON.stringify(datos);
+  if(ultimo?.firma!==firma){ // el mismo pedido no se guarda dos veces
+   $('pedir').disabled=true;$('pedir').textContent=t().guardando;
+   try{const [d]=await api('/rest/v1/rpc/crear_pedido',{metodo:'POST',datos});ultimo={firma,numero:d.numero}}
+   catch(e){if(e.message=='sin_existencias'){await carga();falla('eStock')}else falla('ePedido');return}
+   finally{$('pedir').disabled=false;$('pedir').textContent=t().pedir}
+  }
+ }
+ const m=mensaje(ultimo?.numero),num=TIENDA.whatsapp.replace(/\D/g,'');$('msg').textContent=m;
  $('wa').hidden=!num;if(num)$('wa').href=`https://wa.me/${num}?text=${encodeURIComponent(m)}`;
- $('aviso').textContent=num?t().conNum:t().sinNum;vista(true);
+ $('aviso').textContent=t()[MUESTRA?(num?'conNum':'sinNum'):(num?'listo':'falta')];vista(true);
 };
-todo();
+async function carga(){
+ if(MUESTRA)return;
+ estado='cargando';lista();
+ try{const l=[];for(let i=0;;i+=1000){const p=await api('/rest/v1/medidas?select=id,ancho,perfil,rin,cantidad,precio&cantidad=gt.0&order=id',{cabeceras:{Range:`${i}-${i+999}`}});l.push(...p);if(p.length<1000)break}
+  LLANTAS=l;estado='listo';ajustaCarro();guarda();
+  if(!LLANTAS.some(x=>pasa(x)))S.f={ancho:'',perfil:'',rin:''}}
+ catch{estado=LLANTAS.length?'listo':'falla'}
+ buscador();medidas();lista();carro();
+}
+$('demo').hidden=!MUESTRA;if(MUESTRA)ajustaCarro();
+todo();carga();
 }
 </script>
 </body>

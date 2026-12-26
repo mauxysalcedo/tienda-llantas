@@ -1,13 +1,13 @@
 # Colombia Tires
 
-Página web de Colombia Tires, tienda de llantas usadas en New Jersey. Español / inglés, pensada primero para celular.
+Página web de Colombia Tires, tienda de llantas usadas en New Jersey. Español / inglés, pensada primero para celular. El cliente compra por medida, con un precio por medida.
 
-**Estado:** muestra de diseño. Las medidas son ejemplos y los pedidos todavía no se guardan.
+**Estado:** la tienda y el panel están listos y conectados a la base de datos. Todavía no están publicados en internet.
 
-- La página está en `index.html` y las imágenes en `img/`; se abre directo en el navegador.
-- El cliente compra por medida, no por marca: cada fila es una medida con su cantidad.
-- La imagen de portada es un modelo 3D, no una foto del inventario.
-- Los datos de la tienda (nombre, ciudad, WhatsApp, correo, garantía) van en `TIENDA`, dentro de `index.html`. Lo que esté vacío sale en la página con línea punteada.
-- Las medidas de ejemplo están en `LLANTAS`, en el mismo archivo.
+- `index.html`: la tienda.
+- `panel.html`: panel privado para pedidos, cantidades y precios. Pide correo y contraseña.
+- `tienda.js`: datos de la tienda (ciudad, WhatsApp, correo, garantía) y conexión. Lo que esté vacío sale en la página con línea punteada. Con `MUESTRA=true` la tienda usa medidas de ejemplo.
+- `supabase/migrations/`: tablas y permisos de la base de datos.
+- `img/portada.webp`: modelo 3D, no es una foto del inventario.
 
-Falta: base de datos y panel privado para manejar medidas y pedidos.
+La clave que aparece en `tienda.js` es pública por diseño: solo deja ver medidas disponibles y crear pedidos pendientes. Las contraseñas y claves secretas nunca van en este repositorio.
