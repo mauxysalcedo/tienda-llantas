@@ -52,6 +52,8 @@ details{border:1.5px solid var(--line);border-radius:22px;padding:0 18px}
 summary{font-weight:650;min-height:50px;display:flex;align-items:center;cursor:pointer}
 details[open]{padding-bottom:16px}
 @media(min-width:600px){.tres{grid-template-columns:2fr 1fr 1fr}.tres label:first-child{grid-column:auto}}
+.wa{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:23px;background:var(--gray);font-weight:650;text-decoration:none}
+#pedidos p{overflow-wrap:anywhere}#pedidos a{color:inherit}
 </style>
 </head>
 <body>
@@ -114,13 +116,16 @@ function error(e){
 const seguro=f=>async(...a)=>{try{await f(...a)}catch(e){error(e)}};
 
 async function traeMedidas(){const l=[];for(let i=0;;i+=1000){const p=await llama('/rest/v1/medidas?select=id,ancho,perfil,rin,cantidad,precio&order=rin,ancho,perfil,id',{cabeceras:{Range:`${i}-${i+999}`}});l.push(...p);if(p.length<1000)break}M=l;pintaMedidas()}
-async function traePedidos(){P=await llama('/rest/v1/pedidos?select=id,estado,entrega,zip,total,creado,pedido_llantas(medida,cantidad,precio)&order=creado.desc&limit=100');pintaPedidos()}
+async function traePedidos(){P=await llama('/rest/v1/pedidos?select=id,estado,entrega,nombre,celular,direccion,ciudad,region,zip,correo,pago,nota,total,creado,pedido_llantas(medida,cantidad,precio)&order=creado.desc&limit=100');pintaPedidos()}
 const orden={pendiente:0,confirmado:1,cancelado:2};
 function pintaPedidos(){
  const n=P.filter(p=>p.estado=='pendiente').length;$('tPedidos').textContent=n?`Pedidos (${n})`:'Pedidos';
  $('pedidos').innerHTML=[...P].sort((a,b)=>orden[a.estado]-orden[b.estado]).map(p=>`<li><div class="fila"><h3>#${p.id}</h3><span class="estado ${p.estado}">${{pendiente:'Pendiente',confirmado:'Confirmado',cancelado:'Cancelado'}[p.estado]}</span></div>
   <div>${p.pedido_llantas.map(l=>`<div><b>${l.cantidad} x ${esc(l.medida)}</b>${l.precio==null?'':' a '+usd(l.precio)+' cada una'}</div>`).join('')}</div>
-  <p>${p.entrega=='envio'?'Envío al ZIP '+esc(p.zip):'Recogida'}. Total: <b>${p.total==null?'por definir':usd(p.total)}</b><br><span class="nota">${new Date(p.creado).toLocaleString('es-US',{dateStyle:'medium',timeStyle:'short'})}</span></p>
+  <p><b>${esc(p.nombre)}</b><br><a href="tel:${esc(p.celular)}">${esc(p.celular)}</a>${p.correo?'<br>'+esc(p.correo):''}</p>
+  <p>${p.entrega=='envio'?`Envío a ${esc(p.direccion)}, ${esc(p.ciudad)}, ${esc(p.region)} ${esc(p.zip)}`:'Recogida'}<br>Pago: ${{efectivo:'efectivo',transferencia:'transferencia'}[p.pago]}${p.nota?`<br>Nota: ${esc(p.nota)}`:''}</p>
+  <p>Total: <b>${p.total==null?'por definir':usd(p.total)}</b><br><span class="nota">${new Date(p.creado).toLocaleString('es-US',{dateStyle:'medium',timeStyle:'short'})}</span></p>
+  <a class="wa" href="https://wa.me/${esc(p.celular.replace(/\D/g,''))}?text=${encodeURIComponent(`Hola ${p.nombre}, te escribimos de Colombia Tires por tu pedido #${p.id}.`)}" target="_blank" rel="noopener">Escribirle por WhatsApp</a>
   ${p.estado=='cancelado'?'':`<div class="fila">${p.estado=='pendiente'?`<button class="rojo" data-ok="${p.id}">Confirmar venta</button>`:''}<button data-no="${p.id}" ${porCancelar==p.id?'class="negro"':''}>${porCancelar==p.id?'Sí, cancelar pedido':'Cancelar pedido'}</button></div>`}</li>`).join('')||'<li>Todavía no hay pedidos.</li>';
 }
 function pintaMedidas(){

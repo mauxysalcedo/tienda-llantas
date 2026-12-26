@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Política de privacidad, Colombia Tires</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..800&display=swap">
+<style>
+body{margin:0;letter-spacing:-.015em;color:#121213;background:#fff;font:17px/1.55 "Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif}
+main{max-width:680px;margin:auto;padding:32px 20px 56px}
+h1,h2{letter-spacing:-.04em;line-height:1.1}h1{font-size:36px;margin:0 0 16px}h2{font-size:22px;margin:28px 0 6px}
+p{margin:0 0 10px}a{color:inherit}article+article{border-top:1px solid #121213;margin-top:44px;padding-top:36px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">Volver a la tienda</a></p>
+<article>
+<h1>Política de privacidad</h1>
+<p>Colombia Tires usa tus datos para atender tu pedido.</p>
+<h2>Qué datos pedimos</h2>
+<p>Nombre, celular, forma de pago y las llantas que pides. Si eliges envío, también la dirección. El correo y la nota son opcionales.</p>
+<h2>Para qué los usamos</h2>
+<p>Para preparar y entregar tu pedido, y para escribirte sobre él. No vendemos tus datos.</p>
+<h2>Dónde quedan</h2>
+<p>En la base de datos de la tienda, que solo pueden ver las personas que atienden los pedidos. En tu celular se guardan tu nombre, tu número y tu carrito para que no los escribas otra vez. Al tocar "Abrir WhatsApp", el mensaje con tu pedido pasa por WhatsApp.</p>
+<h2>Tus datos son tuyos</h2>
+<p>Puedes pedirnos ver, corregir o borrar tus datos.<span class="c"></span></p>
+</article>
+<article lang="en">
+<h1>Privacy policy</h1>
+<p>Colombia Tires uses your details to handle your order.</p>
+<h2>What we ask for</h2>
+<p>Name, mobile number, payment method and the tires you order. If you choose shipping, your address too. Email and note are optional.</p>
+<h2>What we use them for</h2>
+<p>To prepare and deliver your order, and to message you about it. We do not sell your details.</p>
+<h2>Where they are kept</h2>
+<p>In the shop’s database, which only the people who handle orders can see. Your phone keeps your name, number and cart so you don’t have to type them again. When you tap "Open WhatsApp", the message with your order goes through WhatsApp.</p>
+<h2>Your details are yours</h2>
+<p>You can ask us to show, correct or delete your details.<span class="c"></span></p>
+</article>
+</main>
+<script src="tienda.js"></script>
+<script>
+const c=[TIENDA.whatsapp&&'WhatsApp '+TIENDA.whatsapp,TIENDA.correo].filter(Boolean).join(', ');
+if(c)document.querySelectorAll('.c').forEach(e=>e.textContent=' '+c+'.');
+</script>
+</body>
+</html>
